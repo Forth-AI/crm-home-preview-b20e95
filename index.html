@@ -168,9 +168,12 @@ svg{display:block;flex:none}
 .crumbs button{color:var(--wb-muted)}
 .crumbs button:hover{color:var(--wb-you-ink);text-decoration:underline;text-underline-offset:4px}
 .crumbs h1,.crumbs [aria-current=page]{font-weight:600;color:var(--wb-you-ink)}
+/* A page's own title is 22 px semibold on 28 px (PageBreadcrumbs: `text-[22px] leading-7`). Without the
+   size a heading falls back to the browser's 2em, and a long module name then overlaps the crumbs. */
+.page-head h1{font-size:var(--type-title);line-height:28px;font-weight:600}
 .crumbs svg{color:var(--wb-muted)}
 .crumbs .grow{flex:1;min-width:0}
-.page-desc{font-size:var(--type-body);color:var(--wb-muted)}
+.page-desc{font-size:var(--type-body);color:var(--wb-muted);margin-top:var(--space-1)}
 .head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
 .info{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--radius-full);color:var(--wb-muted)}
 .info:hover{background:var(--muted);color:var(--wb-you-ink)}
@@ -235,11 +238,11 @@ svg{display:block;flex:none}
 .kpis>div+div{border-left:1px solid var(--wb-line)}
 .kpis>div:last-child{padding-right:0}
 .kpis dt{font-size:var(--type-label);color:var(--wb-muted);white-space:nowrap}
-.kpis dd{font-size:var(--type-lead);font-weight:600;line-height:1.3;letter-spacing:-0.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.kpis dd .of{font-size:var(--type-body);font-weight:400;letter-spacing:0;color:var(--wb-muted)}
+.kpis dd{font-size:var(--type-lead);font-weight:600;line-height:1.3;letter-spacing:-0.01em;font-variant-numeric:tabular-nums}
+.kpis dd .of{font-size:var(--type-body);font-weight:400;letter-spacing:0;color:var(--wb-muted);white-space:nowrap}
 
 /* ── Home: to-do modules ── */
-.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-4)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-4)}
 .tile{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"icon" "name" "count" "sub";align-content:start;gap:var(--space-1);min-width:0;padding:var(--space-4);border:1px solid var(--wb-line);border-radius:var(--radius);background:var(--background);text-align:left;transition:border-color var(--dur-fast) var(--ease)}
 .tile:hover{border-color:var(--wb-muted)}
 .tile-icon{display:flex;grid-area:icon;color:var(--wb-muted);margin-bottom:var(--space-1)}
@@ -247,6 +250,7 @@ svg{display:block;flex:none}
 .tile-count{grid-area:count;font-size:var(--type-title);font-weight:600;line-height:1.3;letter-spacing:-0.01em;font-variant-numeric:tabular-nums}
 .tile-count .unit{margin-left:var(--space-1);font-size:var(--type-label);font-weight:400;letter-spacing:0;color:var(--wb-muted)}
 .tile-sub{grid-area:sub;font-size:var(--type-label);color:var(--wb-muted);text-wrap:balance}
+.tile-sub span{white-space:nowrap}
 .tile-go{display:none;grid-area:go;color:var(--wb-muted)}
 .tile.is-zero .tile-count{color:var(--wb-muted)}
 .team{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2) var(--space-4)}
@@ -358,7 +362,7 @@ svg{display:block;flex:none}
 @container stage (min-width:640px){
   .content,.topbar{padding-left:var(--space-6);padding-right:var(--space-6)}
 }
-/* 1100 px up: the six modules sit on one row; below that three, then two, then rows */
+/* 1100 px up: four modules to a row; below that three, then two, then rows */
 @container stage (max-width:1099px){
   .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   .goal{grid-template-columns:minmax(0,1fr)}
@@ -380,7 +384,8 @@ svg{display:block;flex:none}
   .search,.search .input{width:100%}
   .tabline-end{width:100%}
   .win-head,.win-body{padding-left:var(--space-4);padding-right:var(--space-4)}
-  .win-foot{flex-direction:column;padding:var(--space-4)}
+  /* The actions stay in reach while the window's content scrolls above them. */
+  .win-foot{position:sticky;bottom:0;z-index:1;flex-direction:column;padding:var(--space-4);background:var(--background)}
   .win-foot .btn{width:100%}
   .toast{left:16px;right:16px;bottom:16px}
   .table thead{display:none}
@@ -390,6 +395,10 @@ svg{display:block;flex:none}
   .table td{padding:0;border:0}
   .table td[data-col="b"]{margin-top:var(--space-1);overflow-wrap:anywhere}
   .table td[data-col="c"],.table td[data-col="d"]{display:inline-block;margin-top:var(--space-1)}
+  /* Type and due share one line: the row is a grid, so the separator never ends a line on its own. */
+  .table:not(.act) tbody tr{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);align-items:baseline;column-gap:var(--space-1)}
+  .table:not(.act) td{display:block;width:auto}
+  .table:not(.act) td[data-col="a"],.table:not(.act) td[data-col="b"]{grid-column:1 / -1}
   .table td[data-col="c"]::after{content:" · ";color:var(--wb-muted)}
   .table.act tbody tr{display:flex;flex-direction:column}
   .table.act td{display:block}
@@ -443,20 +452,21 @@ zh: {
   "role.rep":"销售","role.manager":"经理","role.owner":"所有者 / 管理员",
   "g.home":"首页 · 销售","g.queue":"待办详情","g.manager":"首页 · 管理者","g.team":"团队动态",
   "sc.rep":"销售首页","sc.noTarget":"还没有目标","sc.cleared":"待办已清空","sc.loading":"加载中","sc.error":"加载失败",
-  "sc.enquiry":"询盘跟进","sc.newTarget":"新目标客户","sc.deal":"业务追踪","sc.item":"打开一条待办",
+  "sc.enquiry":"待回复询盘","sc.quote":"报价跟进","sc.develop":"新客户开发","sc.item":"打开一条待办",
   "sc.manager":"经理首页","sc.owner":"所有者首页",
   "sc.people":"按人查看","sc.log":"操作记录","sc.empty":"成员没有记录","sc.denied":"无权查看",
 
-  "n.rep":"销售登录后先看到两件事：目标进度和待办。业绩沿用「销售目标」和「我的业绩」的数字与用词；每个待办模块是「审核任务」里的一类任务，数字就是这类任务的待办数。",
+  "n.rep":"销售登录后先看到两件事：目标进度和待办。业绩沿用「销售目标」和「我的业绩」的数字与用词；待办分 12 个模块，每个是「审核任务」里的一类任务，数字就是这类任务的待办数。",
   "n.noTarget":"目标按季度在「设置 › 销售目标」里设置，月目标和年度目标由季度目标分摊、相加。未设置时不显示目标和进度，与「我的业绩」一致。",
   "n.cleared":"某一类没有待办时数字显示 0。全部处理完后模块保持原位，首页结构不变。",
   "n.loading":"目标和待办各自加载、各自失败，互不牵连。骨架与实际布局一致，数据到了原位替换。",
   "n.error":"只有加载失败的模块显示原因和重试，其余模块照常可用。",
-  "n.enquiry":"点模块进入这类待办。实现上它是「审核任务」带着这个筛选打开，标签和到期用词与审核任务相同；点一行打开待办窗口。",
-  "n.newTarget":"「新目标客户」对应审核任务里的「首次联系」：还没发过邮件的新线索或潜在客户。",
-  "n.deal":"「业务追踪」列出需要推进下一步的业务。超过 20 条时先显示 20 条，其余点「显示更多」。",
+  "n.list":"点模块进入这类待办。实现上它是「审核任务」带着这个筛选打开，标签和到期用词与审核任务相同；点一行打开待办窗口。",
+  "n.enquiry":"「待回复询盘」和「待回复日常沟通邮件」按 12 小时计，到期和逾期都用小时显示。",
+  "n.quote":"报价发出满 1 天后跟进一次。列表里紧急的排在最前，其余最逾期的在前。",
+  "n.develop":"新客户开发按天计量：首页显示当天还要发多少封，这里是今天可以联系的新线索。发够当天要求数量后清空。",
   "n.item":"待办窗口：两行标题，按列表当前顺序前后翻看，操作在底部。标记完成后，列表和首页的数量同步减少。",
-  "n.manager":"经理默认看团队合计，可以切到「我的」看自己的目标；排名里标出自己的那一行。",
+  "n.manager":"经理默认看团队合计，可以切到「我的」看自己的目标；排名里标出自己的那一行。待办只有自己名下的那部分；新客户开发只对有每天数量要求的人生效，经理首页没有这个模块。",
   "n.owner":"所有者不跑业务，待办为空；首页多一条团队动态入口。团队动态只有所有者和管理员可以进入。",
   "n.people":"「有没有用起来」看活跃天数、操作次数和最近操作；「用得对不对」看「需要关注」里的逾期跟进、沉默客户和停滞客户，都来自业务记录。点一行进入这个人的操作记录。",
   "n.log":"只记录 Atlas 里的业务操作，按天分组，可以按成员、类型和时间筛选。",
@@ -493,37 +503,61 @@ zh: {
   "g.setTargets":"设置销售目标","g.loadError":"销售目标加载失败。","g.hidden":"团队里只有你一位销售时不显示排名。",
 
   "t.title":"待办","t.total":"{n} 项","t.noneAll":"没有分配给你的待办。",
-  "q.enquiry":"询盘跟进","q.newTarget":"新目标客户","q.deal":"业务追踪","q.checkin":"客户回访","q.draft":"待你确认","q.scheduled":"定时发送",
+  "q.enquiry":"待回复询盘","q.quote":"报价跟进","q.sample":"样品进度跟进","q.develop":"新客户开发","q.email":"待回复日常沟通邮件",
+  "q.key":"重点客户定期沟通","q.push":"新产品推广","q.holiday":"节日问候","q.show":"展会邀请","q.silent":"客户定期沟通","q.weekly":"周工作报表","q.monthly":"月工作报表",
   "t.overdue":"{n} 项逾期","t.today":"{n} 项今天到期","t.none":"暂无待办","t.tileLabel":"{name}，{n} 项待办","t.loadError":"待办加载失败。",
+  "t.quota":"今天已发 {sent} / {day} 封","t.quotaLeft":"今天已发 {sent} / {day} 封，还差 {left} 封。",
 
   "l.tabs":"显示任务","tab.all":"全部","tab.overdue":"已逾期","tab.today":"今天","tab.done":"已完成",
   "l.search":"搜索任务","l.searchPlaceholder":"搜索客户或事项","l.sort":"按{col}排序",
-  "c.customer":"客户","c.subject":"事项","c.type":"类型","c.due":"到期","c.deal":"业务","c.next":"下一步","c.stage":"阶段","c.sends":"发送","c.waiting":"等待",
-  "ty.reply":"回复","ty.enquiry":"询盘审核","ty.first":"首次联系","ty.checkin":"跟进","ty.draft":"草稿 · Atlas","ty.request":"你的请求","ty.scheduled":"定时","ty.urgent":"紧急","ty.followup":"销售跟进",
-  "d.late":"逾期 {n} 天","d.late1":"逾期 1 天","d.today":"今天到期","d.on":"{date}到期","d.sendsOn":"{date}发送","d.waitingOn":"已等待 {n} 天","d.waitingToday":"今天起草","d.doneAt":"{date}完成",
+  "c.customer":"客户","c.subject":"邮件","c.type":"类型","c.due":"到期","c.next":"事项",
+  "c.quoted":"报价日","c.sent":"寄出","c.last":"上次沟通","c.country":"国家 / 地区","c.source":"来源","c.greeting":"问候","c.show":"展会","c.report":"报表","c.period":"周期","c.to":"提交给",
+  "ty.reply":"回复","ty.enquiry":"询盘审核","ty.draft":"草稿 · Atlas","ty.urgent":"紧急","ty.firstPush":"首次推介","ty.morePush":"持续推介","ty.toInvite":"待邀请","ty.invited":"已邀请",
+  "d.late":"逾期 {n} 天","d.late1":"逾期 1 天","d.today":"今天到期","d.on":"{date}到期","d.doneAt":"{date}完成","d.leftH":"还剩 {n} 小时","d.overdueH":"已超时 {n} 小时",
+  "tw.today":"今天 {time}","tw.tomorrow":"明天 {time}","tw.yesterday":"昨天 {time}",
   "l.empty.none":"{name}里暂时没有待办。","l.empty.tab":"这个标签下没有任务。","l.empty.search":"没有匹配「{q}」的任务。",
   "l.more":"显示更多（{n} 项）","l.infoLabel":"这类待办包括什么","l.allDone":"待办都处理完了。",
-  "info.enquiry":"等待你答复的客户来信，以及需要你审核的询盘。回复须在邮件到达后 1 个工作日内完成。",
-  "info.newTarget":"你还没有发过邮件的新线索或潜在客户。首次联系须在任务出现后 3 个工作日内完成。",
-  "info.deal":"需要你推进下一步的业务，例如客户回复了报价，或业务停滞了一段时间。",
-  "info.checkin":"已经沉默的客户，或你自己设置的跟进。须在任务出现后 3 个工作日内完成。",
-  "info.draft":"Atlas 起草、等你确认后才会发出的内容，以及你让 Atlas 做、需要你确认的事。",
-  "info.scheduled":"Atlas 为你起草、在设定日期发送的邮件。",
-  "st.askPrice":"客户 {date} 追问 FOB 宁波价和交期，你还没有回复。","st.blocked":"客户表示订单发货受阻，要求本周内给出日期。",
+  "info.enquiry":"客户发来的询盘：问价格、起订量、交期，或提出新的采购需求。",
+  "info.quote":"已经发出报价的业务。发出满 1 天后跟进一次，问客户对价格和交期的意见。",
+  "info.sample":"已经寄出样品的业务。寄出满一周后开始跟进，问样品是否收到、测试结果如何。",
+  "info.develop":"今天还可以发开发邮件的新线索。当天发够要求数量后，这里清空。",
+  "info.email":"询盘以外的客户来信：订单、发货、单证、样品反馈等日常沟通。",
+  "info.key":"你的重点客户里，有 2 周没有沟通的。",
+  "info.push":"本周要推介的主推产品，和还没有收到推介的客户。",
+  "info.holiday":"客户所在国家和地区的假期。放假前一周，给当地客户发问候。",
+  "info.show":"开展前 4 周内的展会，和要邀请的客户。",
+  "info.silent":"超过 2 个月没有沟通的客户。重点客户按每 2 周一次，放在「重点客户定期沟通」里。",
+  "info.weekly":"每周五提交的本周工作报表。",
+  "info.monthly":"每月最后一个工作日提交的当月工作报表。",
+  "st.askPrice":"客户{time} 追问 FOB 宁波价和交期，你还没有回复。","st.blocked":"客户表示订单发货受阻，要求本周内给出日期。",
   "st.sample":"客户看了样品，问能否做 IP66 版本。","st.moq":"客户问了起订量和交期，Atlas 已起草回复。",
   "st.newEnquiry":"官网来的新询盘，Atlas 已归到这个客户，等你审核。","st.cert":"客户要 CE 和 RoHS 文档。",
-  "st.quietStage":"停在「{stage}」已 {days} 天","st.repliedQuote":"客户 {date} 回复了报价，还没有跟进",
-  "st.newLead":"来自{source}，还没有联系过","st.quiet":"上次联系 {date}，已经沉默 {days} 天","st.myFollowup":"你设置的跟进：{note}",
-  "st.draftReady":"Atlas 已起草，等你确认后才会发出。","st.request":"你让 Atlas 做的事，做完后需要你确认。","st.willSend":"将在 {date} 发送，发送前可以修改。",
-  "rule.enquiry":"回复：邮件到达后 1 个工作日。","rule.first":"首次联系：任务出现后 3 个工作日。","rule.checkin":"跟进：任务出现后 3 个工作日。","rule.scheduled":"定时：在发送日当天。",
-  "src.fair":"广交会名片","src.alibaba":"Alibaba 询盘","src.site":"官网留言","src.revisit":"官网回访",
+  "st.jpCert":"客户问进入日本市场需要哪些认证。","st.dealership":"客户想了解经销政策和首批品类。",
+  "st.artwork":"客户在等你确认包装设计稿。","st.invoice":"客户要样品的形式发票，Atlas 已起草回复。","st.meeting":"客户想把今天的电话会议改到下周一。",
+  "st.quotedNoReply":"{date} 发出报价，客户一直没有回复，也没有跟进。","st.quotedDay":"{date} 发出报价，今天满一天，跟进一次。","st.quotedNew":"今天刚发出报价，明天满一天后跟进。",
+  "st.sampleWeek":"样品 {date} 寄出，已经满一周，还没有跟进。","st.sampleToday":"样品 {date} 寄出，今天满一周，开始跟进。","st.sampleSent":"样品 {date} 寄出，还没有满一周。",
+  "st.newLead":"来自{source}，还没有联系过","st.noContact":"上次沟通 {date}，已经 {days} 天没有联系。",
+  "st.pushFirst":"还没有向这位客户推介过这款产品。","st.pushMore":"上次推介是 {date}，按周持续推介。",
+  "st.holiday":"{holiday}是 {date}，问候要在节前一周发出。",
+  "st.showTodo":"展会 {opens} 开展，客户还没有收到邀请。","st.showInvited":"{date} 已发出邀请，客户还没有回复。",
+  "st.weekTodo":"本周的报表还没有提交。","st.monthTodo":"11 月的报表还没有提交。",
+  "st.draftReady":"Atlas 已起草，等你确认后才会发出。",
+  "tr.delivered":"已签收 · {date}","tr.transit":"运输中",
+  "rule.enquiry":"回复：邮件到达后 12 小时内。","rule.quote":"跟进：报价发出后 1 天。","rule.sample":"跟进：样品寄出满 1 周后开始。","rule.email":"回复：邮件到达后 12 小时内。",
+  "rule.develop":"新销售每天至少发 50 封开发邮件，没有发够会提醒。","rule.key":"重点客户每 2 周至少沟通一次。","rule.push":"主推产品每周持续推广。","rule.holiday":"节日前 1 周发出问候。",
+  "rule.show":"展会前 4 周开始邀请。","rule.silent":"超过 2 个月没有沟通的客户会出现在这里。","rule.weekly":"每周五提交本周报表。","rule.monthly":"每月最后一个工作日提交当月报表。",
+  "src.fair":"广交会名片","src.alibaba":"Alibaba 询盘","src.site":"官网留言","src.directory":"行业名录","src.referral":"客户介绍",
+  "source.alibaba":"Alibaba 询盘","source.site":"官网留言","source.fair":"广交会","source.directory":"行业名录","source.referral":"客户介绍",
   "stage.sampleSent":"样品送出","stage.eval":"样品评估","stage.inquiry":"询盘","stage.needs":"需求确认","stage.quoted":"报价","stage.negotiation":"谈判",
 
   "w.of":"{i} / {n}","w.prev":"上一条","w.next":"下一条","w.close":"关闭",
   "w.state":"情况","w.atlas":"Atlas","w.amount":"金额","w.stage":"阶段","w.due":"到期","w.rule":"到期规则",
+  "w.arrived":"来信","w.tracking":"物流",
+  "w.country":"国家 / 地区","w.show":"展会","w.city":"地点","w.period":"周期","w.to":"提交给",
   "w.later":"稍后处理","w.open":"打开{name}","w.done":"标记完成","w.doneToast":"已标记完成：{title}",
   "w.draftReady":"已起草回复，等你确认后才会发出。","w.aiDrafted":"草稿 · Atlas",
-  "rec.customer":"客户","rec.deal":"业务",
+  "w.writeReport":"填写报表","w.developTitle":"给 {name} 发第一封开发邮件",
+  "rec.customer":"客户","rec.deal":"业务","rec.report":"工作报表",
 
   "s.title":"团队动态","s.link":"查看操作记录",
   "s.sentence":"过去 7 天，{total} 位销售里 {active} 位在 Atlas 里处理过业务，{idle} 还没有开始。",
@@ -555,20 +589,21 @@ en: {
   "role.rep":"Rep","role.manager":"Manager","role.owner":"Owner / admin",
   "g.home":"Home · rep","g.queue":"Task lists","g.manager":"Home · managers","g.team":"Team activity",
   "sc.rep":"Rep Home","sc.noTarget":"No target set","sc.cleared":"All caught up","sc.loading":"Loading","sc.error":"Load failed",
-  "sc.enquiry":"Enquiry follow-up","sc.newTarget":"New target customers","sc.deal":"Deal follow-up","sc.item":"Open a task",
+  "sc.enquiry":"Enquiries to answer","sc.quote":"Quote follow-up","sc.develop":"New customer outreach","sc.item":"Open a task",
   "sc.manager":"Manager Home","sc.owner":"Owner Home",
   "sc.people":"By person","sc.log":"Operation log","sc.empty":"No operations yet","sc.denied":"Not allowed",
 
-  "n.rep":"A rep opens Home to two things: progress against target, and what is waiting. The figures and words come from Sales targets and My performance; each to-do module is one kind of task on Review Tasks, counted as such.",
+  "n.rep":"A rep opens Home to two things: progress against target, and what is waiting. The figures and words come from Sales targets and My performance. To-dos sit in 12 modules; each is one kind of task on Review Tasks, counted as such.",
   "n.noTarget":"Targets are set per quarter under Settings › Sales targets; month and year come from the quarter. With no target, no target or pace is shown — the same as My performance.",
   "n.cleared":"A module with nothing waiting reads 0. When everything is done the modules stay where they are, and Home keeps its shape.",
   "n.loading":"Targets and to-dos load and fail on their own. The skeleton matches the layout it fills.",
   "n.error":"Only the module that failed says so and offers a retry; the rest of the page works.",
-  "n.enquiry":"A module opens its task list. In the product this is Review Tasks opened with that filter, with the same tabs and due words; a row opens the task window.",
-  "n.newTarget":"New target customers is First contact on Review Tasks: new leads and prospects you have not emailed yet.",
-  "n.deal":"Deal follow-up lists deals that need a next step. Past 20 rows the first 20 show; the rest sit behind Show more.",
+  "n.list":"A module opens its task list. In the product this is Review Tasks opened with that filter, with the same tabs and due words; a row opens the task window.",
+  "n.enquiry":"Enquiries to answer and Customer emails to answer run on 12 hours, so due and overdue are shown in hours.",
+  "n.quote":"A quote is followed up once it is a day old. Urgent rows come first in the list, then the most overdue.",
+  "n.develop":"New customer outreach is counted per day: Home shows how many are still to send today, and this is today's leads to contact. The list clears once the day's number is sent.",
   "n.item":"The task window: a two-row header, stepping through the list in its own order, actions in the footer. Marking a task done lowers the count here and on Home.",
-  "n.manager":"A manager starts on the team total and can switch to their own figures; their own row is marked in the ranking.",
+  "n.manager":"A manager starts on the team total and can switch to their own figures; their own row is marked in the ranking. Their to-dos are only their own share. The daily email requirement is for new reps, so a manager's Home has no such module.",
   "n.owner":"The owner does not sell, so nothing is assigned to them, and Home adds the way into Team activity. Only owners and admins can open it.",
   "n.people":"Whether people use Atlas: active days, operations and last active. Whether they use it right: overdue follow-ups, quiet and stalled customers under Needs a look, all from business records. A row opens that person's operation log.",
   "n.log":"Business operations inside Atlas only, grouped by day, filtered by member, type and period.",
@@ -605,37 +640,61 @@ en: {
   "g.setTargets":"Set sales targets","g.loadError":"Sales targets didn't load.","g.hidden":"You are the only seller, so there is no ranking.",
 
   "t.title":"To-do","t.total":"{n} open","t.noneAll":"Nothing is assigned to you.",
-  "q.enquiry":"Enquiry follow-up","q.newTarget":"New target customers","q.deal":"Deal follow-up","q.checkin":"Customer check‑ins","q.draft":"Waiting for your OK","q.scheduled":"Scheduled sends",
+  "q.enquiry":"Enquiries to answer","q.quote":"Quote follow-up","q.sample":"Sample follow-up","q.develop":"New customer outreach","q.email":"Customer emails to answer",
+  "q.key":"Key account check‑ins","q.push":"New product promotion","q.holiday":"Holiday greetings","q.show":"Trade show invitations","q.silent":"Customer check‑ins","q.weekly":"Weekly report","q.monthly":"Monthly report",
   "t.overdue":"{n} overdue","t.today":"{n} due today","t.none":"Nothing to do","t.tileLabel":"{name}, {n} to-do","t.loadError":"To-do didn't load.",
+  "t.quota":"{sent} of {day} sent today","t.quotaLeft":"{sent} of {day} sent today, {left} to go.",
 
   "l.tabs":"Show tasks","tab.all":"All","tab.overdue":"Overdue","tab.today":"Today","tab.done":"Done",
   "l.search":"Search tasks","l.searchPlaceholder":"Search customers or tasks","l.sort":"Sort by {col}",
-  "c.customer":"Customer","c.subject":"Task","c.type":"Type","c.due":"Due","c.deal":"Deal","c.next":"Next step","c.stage":"Stage","c.sends":"Sends","c.waiting":"Waiting",
-  "ty.reply":"Reply","ty.enquiry":"Enquiry review","ty.first":"First contact","ty.checkin":"Check in","ty.draft":"Drafted by Atlas","ty.request":"Your request","ty.scheduled":"Scheduled","ty.urgent":"Urgent","ty.followup":"Sales follow-up",
-  "d.late":"{n} days late","d.late1":"1 day late","d.today":"Due today","d.on":"Due {date}","d.sendsOn":"Sends {date}","d.waitingOn":"Waiting {n} days","d.waitingToday":"Drafted today","d.doneAt":"Done {date}",
+  "c.customer":"Customer","c.subject":"Email","c.type":"Type","c.due":"Due","c.next":"Task",
+  "c.quoted":"Quoted","c.sent":"Sent","c.last":"Last contact","c.country":"Country","c.source":"Source","c.greeting":"Greeting","c.show":"Trade show","c.report":"Report","c.period":"Period","c.to":"Submitted to",
+  "ty.reply":"Reply","ty.enquiry":"Enquiry review","ty.draft":"Drafted by Atlas","ty.urgent":"Urgent","ty.firstPush":"First pitch","ty.morePush":"Ongoing","ty.toInvite":"To invite","ty.invited":"Invited",
+  "d.late":"{n} days overdue","d.late1":"1 day overdue","d.today":"Due today","d.on":"Due {date}","d.doneAt":"Done {date}","d.leftH":"{n} h left","d.overdueH":"{n} h overdue",
+  "tw.today":"today at {time}","tw.tomorrow":"tomorrow at {time}","tw.yesterday":"yesterday at {time}",
   "l.empty.none":"Nothing is waiting in {name}.","l.empty.tab":"Nothing under this tab.","l.empty.search":"No tasks match “{q}”.",
   "l.more":"Show {n} more","l.infoLabel":"What this list includes","l.allDone":"You're all caught up.",
-  "info.enquiry":"Customer emails waiting for your answer, and enquiries for you to review. A reply is due 1 working day after the email arrives.",
-  "info.newTarget":"New leads and prospects you have not emailed yet. First contact is due 3 working days after the task appears.",
-  "info.deal":"Deals that need a next step from you: a customer answered a quote, or the deal has gone quiet.",
-  "info.checkin":"Customers gone quiet, or a follow-up you set yourself. Due 3 working days after the task appears.",
-  "info.draft":"Drafts Atlas wrote that send only after you confirm, and things you asked Atlas to do that need your OK.",
-  "info.scheduled":"Emails Atlas drafted for you, sent on a date you set.",
-  "st.askPrice":"The customer asked for the FOB Ningbo price and lead time on {date}; you have not replied.","st.blocked":"The customer says the order is held up and needs a date this week.",
+  "info.enquiry":"Enquiries from customers: price, MOQ, lead time, or a new buying need.",
+  "info.quote":"Deals you have quoted. A day after the quote, follow up once and ask what the customer thinks of the price and lead time.",
+  "info.sample":"Deals with samples sent. Once a sample is a week old, follow up: did it arrive, how did testing go.",
+  "info.develop":"New leads you can still email today. The list clears once the day's number is sent.",
+  "info.email":"Customer emails other than enquiries: orders, delivery, documents, sample feedback and other everyday mail.",
+  "info.key":"Your key accounts that have gone 2 weeks without contact.",
+  "info.push":"This week's flagship products, and the customers who have not been offered them yet.",
+  "info.holiday":"Holidays in your customers' countries and regions. Greet customers there a week ahead.",
+  "info.show":"Trade shows within 4 weeks, and the customers to invite.",
+  "info.silent":"Customers with no contact for over 2 months. Key accounts are every 2 weeks, under Key account check‑ins.",
+  "info.weekly":"The report you submit each Friday on your week's work.",
+  "info.monthly":"The report you submit on the last working day of each month.",
+  "st.askPrice":"The customer asked for the FOB Ningbo price and lead time {time}; you have not replied.","st.blocked":"The customer says the order is held up and needs a date this week.",
   "st.sample":"The customer saw the sample and asks for an IP66 version.","st.moq":"The customer asked about MOQ and lead time; Atlas has drafted the reply.",
   "st.newEnquiry":"A new enquiry from the website. Atlas filed it to this customer and it waits for your review.","st.cert":"The customer asked for CE and RoHS documents.",
-  "st.quietStage":"In {stage} for {days} days","st.repliedQuote":"The customer answered the quote on {date}; not followed up",
-  "st.newLead":"Came from {source}; not contacted yet","st.quiet":"Last contact {date}, quiet for {days} days","st.myFollowup":"A follow-up you set: {note}",
-  "st.draftReady":"Atlas has drafted it. It sends only after you confirm.","st.request":"Something you asked Atlas to do; it needs your OK when done.","st.willSend":"Sends on {date}. You can change it until then.",
-  "rule.enquiry":"Reply: 1 working day after the email arrives.","rule.first":"First contact: 3 working days after the task appears.","rule.checkin":"Check in: 3 working days after the task appears.","rule.scheduled":"Scheduled: on the day it sends.",
-  "src.fair":"a Canton Fair business card","src.alibaba":"an Alibaba enquiry","src.site":"the website form","src.revisit":"a return visit to the website",
+  "st.jpCert":"The customer asks which certificates the Japanese market requires.","st.dealership":"The customer asks about dealership terms and a first order.",
+  "st.artwork":"The customer is waiting for you to confirm the packaging artwork.","st.invoice":"The customer asks for a proforma invoice for the sample fee; Atlas has drafted the reply.","st.meeting":"The customer asks to move today's call to Monday.",
+  "st.quotedNoReply":"Quoted on {date}. The customer has not answered and the quote was not followed up.","st.quotedDay":"Quoted on {date}; a day has passed, so follow up once.","st.quotedNew":"Quoted today. Follow up once it is a day old, tomorrow.",
+  "st.sampleWeek":"Samples sent on {date}; a week has passed and it has not been followed up.","st.sampleToday":"Samples sent on {date}; a week today, so follow-up starts now.","st.sampleSent":"Samples sent on {date}; not a week old yet.",
+  "st.newLead":"Came from {source}; not contacted yet","st.noContact":"Last contact on {date}; {days} days without contact.",
+  "st.pushFirst":"This customer has not been offered this product yet.","st.pushMore":"Last pitched on {date}; pitched every week.",
+  "st.holiday":"{holiday} is on {date}; the greeting goes out a week ahead.",
+  "st.showTodo":"The show opens on {opens}; this customer has not been invited yet.","st.showInvited":"Invitation sent on {date}; the customer has not answered.",
+  "st.weekTodo":"This week's report has not been submitted.","st.monthTodo":"The November report has not been submitted.",
+  "st.draftReady":"Atlas has drafted it. It sends only after you confirm.",
+  "tr.delivered":"Delivered {date}","tr.transit":"In transit",
+  "rule.enquiry":"Reply: within 12 hours of the email arriving.","rule.quote":"Follow up: 1 day after the quote is sent.","rule.sample":"Follow up: starts once the sample is a week old.","rule.email":"Reply: within 12 hours of the email arriving.",
+  "rule.develop":"New reps send at least 50 development emails a day; a shortfall brings a reminder.","rule.key":"Key accounts: contact at least once every 2 weeks.","rule.push":"Flagship products are promoted every week.","rule.holiday":"Greet 1 week ahead of the holiday.",
+  "rule.show":"Invitations start 4 weeks ahead of the show.","rule.silent":"Customers with no contact for over 2 months appear here.","rule.weekly":"Submit each week's report on Friday.","rule.monthly":"Submit the month's report on its last working day.",
+  "src.fair":"a Canton Fair business card","src.alibaba":"an Alibaba enquiry","src.site":"the website form","src.directory":"an industry directory","src.referral":"a customer's introduction",
+  "source.alibaba":"Alibaba enquiry","source.site":"Website form","source.fair":"Canton Fair","source.directory":"Industry directory","source.referral":"Customer referral",
   "stage.sampleSent":"Sample sent","stage.eval":"Sample evaluation","stage.inquiry":"Inquiry","stage.needs":"Needs confirmed","stage.quoted":"Quoted","stage.negotiation":"Negotiation",
 
   "w.of":"{i} / {n}","w.prev":"Previous","w.next":"Next","w.close":"Close",
   "w.state":"Where it stands","w.atlas":"Atlas","w.amount":"Amount","w.stage":"Stage","w.due":"Due","w.rule":"Due rule",
+  "w.arrived":"Arrived","w.tracking":"Tracking",
+  "w.country":"Country","w.show":"Show","w.city":"Where","w.period":"Period","w.to":"Submitted to",
   "w.later":"Later","w.open":"Open {name}","w.done":"Mark done","w.doneToast":"Marked done: {title}",
   "w.draftReady":"The reply is drafted. It sends only after you confirm.","w.aiDrafted":"Drafted by Atlas",
-  "rec.customer":"customer","rec.deal":"deal",
+  "w.writeReport":"Write the report","w.developTitle":"Send a first development email to {name}",
+  "rec.customer":"customer","rec.deal":"deal","rec.report":"work report",
 
   "s.title":"Team activity","s.link":"Open operation log",
   "s.sentence":"In the last 7 days {active} of {total} sellers worked in Atlas; {idle} has not started.",
@@ -692,9 +751,27 @@ function money(yuan) {
   return "¥" + yuan.toLocaleString("en-US");
 }
 function pct(part, whole) { return whole > 0 ? Math.round(part / whole * 100) : 0; }
-/* The sample "now" is Friday 20 November 2026, 09:12; a day offset is relative to it. */
-function dayWord(offset) {
-  return state.locale === "zh" ? "11 月 " + (20 + offset) + " 日" : "Nov " + (20 + offset);
+/* The sample "now" is Friday 20 November 2026, 09:12; a day or hour offset is relative to it. */
+var NOW = new Date(2026, 10, 20, 9, 12, 0);
+var MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function shift(days, hours) {
+  var d = new Date(NOW.getTime());
+  if (days) d.setDate(d.getDate() + days);
+  if (hours) d.setHours(d.getHours() + hours);
+  return d;
+}
+function dayIndex(d) {
+  return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(NOW.getFullYear(), NOW.getMonth(), NOW.getDate())) / 86400000);
+}
+function dateWord(offset) {
+  var d = shift(offset);
+  return state.locale === "zh" ? (d.getMonth() + 1) + " 月 " + d.getDate() + " 日" : MONTHS_EN[d.getMonth()] + " " + d.getDate();
+}
+/* A moment a few hours from the sample now, for the rules counted in hours: "yesterday at 18:12". */
+function timeWord(offset) {
+  var d = shift(0, offset), i = dayIndex(d);
+  if (i < -1 || i > 1) return dateWord(i);
+  return T("tw." + (i === 0 ? "today" : i === 1 ? "tomorrow" : "yesterday"), { time: ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) });
 }
 function icon(name, size) {
   var s = size || 16;
@@ -732,7 +809,18 @@ function icon(name, size) {
     tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
     signIn: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>',
     panelClose: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
-    panelOpen: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>'
+    panelOpen: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>',
+    receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+    package: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/>',
+    mailOpen: '<path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/>',
+    star: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
+    megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+    gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+    ticket: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    fileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    chartColumn: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+    bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>'
   };
   return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || "") + "</svg>";
 }
@@ -776,81 +864,202 @@ var FIGS = {
 };
 
 /* ── To-do modules ──
-   A module is one kind of task on Review Tasks: a name, the columns of its list, and its rows.
-   `due` is days from the sample now (negative = late, 0 = due today). A row's state sentence is
-   built from `st` and its fields. Adding a module means adding an entry here. */
+   A module is one kind of task on Review Tasks: a name, the columns of its list, and its rows. One
+   row is one action on one customer, or one report. `due` is days from the sample now (negative =
+   late, 0 = due today); the 12-hour reply modules have `hours` and use `hrs` instead. A row's state
+   sentence is built from `st` and its fields. Adding a module means adding an entry here. */
+var FOLLOW_QUOTE = ["跟进报价：问价格和交期是否合适", "Follow up on the quote: ask whether the price and lead time work"];
+var FOLLOW_SAMPLE = ["跟进样品：问是否收到、测试结果如何", "Follow up on the sample: ask whether it arrived and how testing went"];
+var WAIT_SAMPLE = ["寄出满一周后跟进", "Follow up once the sample is a week old"];
+var CHECK_BACK = ["回访，重新建立联系", "Check in and reconnect"];
+var NL60 = ["NL-60 磁吸轨道灯", "NL-60 magnetic track light"], SL12 = ["SL-12 IP66 射灯", "SL-12 IP66 spotlight"], DL18 = ["DL-18W 智能筒灯", "DL-18W smart downlight"];
+function intro(p) { return ["推介 " + p[0], "Introduce the " + p[1]]; }
+var JAPAN = ["日本", "Japan"], USA = ["美国", "United States"];
+var LABOUR_DAY = ["勤劳感谢日", "Labour Thanksgiving Day"], THANKSGIVING = ["感恩节", "Thanksgiving"];
+var NORDIC_SHOW = { name: "Nordic Light Expo", city: ["赫尔辛基", "Helsinki"], dates: ["12 月 4–6 日", "4–6 Dec"], open: 14 };
+var ASIA_SHOW = { name: "LightTech Asia", city: ["新加坡", "Singapore"], dates: ["12 月 16–18 日", "16–18 Dec"], open: 26 };
+function showCell(s) { return [s.name + " · " + s.city[0] + " · " + s.dates[0], s.name + " · " + s.city[1] + " · " + s.dates[1]]; }
+/* An invitation: the show, the customer, and whether the invitation has gone out yet. */
+function invite(id, who, contact, s, kind, due, sentOn) {
+  return { id: id, a: who, sub: contact, b: showCell(s), show: s.name, city: s.city, open: s.open, type: kind, due: due, d1: sentOn, st: kind === "toInvite" ? "st.showTodo" : "st.showInvited", t: ["邀请参加 " + s.name, "Invite to " + s.name] };
+}
+function greeting(id, who, contact, holiday, hdate, country, due) {
+  return { id: id, a: who, sub: contact, b: [holiday[0] + "问候", holiday[1] + " greeting"], c: country, holiday: holiday, hdate: hdate, due: due, st: "st.holiday" };
+}
+/* Today's leads for New customer outreach: [company, contact, country, source]. The first LEADS_OPEN
+   are still to email today; the rest went out this morning. */
+var LEADS = [
+  ["Aurora Lighting Oy", "Mikko Korhonen", ["芬兰", "Finland"], "site"],
+  ["Hvitevare AS", "Live Andresen", ["挪威", "Norway"], "directory"],
+  ["Lampeland BV", "Joost van Dijk", ["荷兰", "Netherlands"], "alibaba"],
+  ["Süddeutsch Licht GmbH", "Birgit Maier", ["德国", "Germany"], "fair"],
+  ["HomeBright Ltd", "Oliver Grant", ["英国", "United Kingdom"], "site"],
+  ["Lumière Maison SARL", "Camille Roux", ["法国", "France"], "referral"],
+  ["Nordic Depot AB", "Fredrik Lund", ["瑞典", "Sweden"], "fair"],
+  ["Illumina Casa SRL", "Giulia Ferrari", ["意大利", "Italy"], "directory"],
+  ["Baltic Light UAB", "Jonas Petrauskas", ["立陶宛", "Lithuania"], "alibaba"],
+  ["Casa Luz Lda", "Martim Silva", ["葡萄牙", "Portugal"], "site"],
+  ["Dan-lys A/S", "Rikke Sørensen", ["丹麦", "Denmark"], "fair"],
+  ["Wohnlicht Wien GmbH", "Andreas Huber", ["奥地利", "Austria"], "referral"],
+  ["Lumtech Sp. z o.o.", "Katarzyna Nowak", ["波兰", "Poland"], "directory"],
+  ["Luxe Living Kft", "Réka Varga", ["匈牙利", "Hungary"], "site"],
+  ["Lumina Home d.o.o.", "Ivan Horvat", ["克罗地亚", "Croatia"], "alibaba"],
+  ["Star Lighting LLC", "Emily Carter", ["美国", "United States"], "fair"],
+  ["Prairie Home Co", "Nathan Cole", ["美国", "United States"], "site"],
+  ["Maple Light Inc", "Sophie Tremblay", ["加拿大", "Canada"], "referral"],
+  ["Grupo Luz SA de CV", "Diego Hernández", ["墨西哥", "Mexico"], "alibaba"],
+  ["Lumins Ltda", "Carolina Mendoza", ["哥伦比亚", "Colombia"], "directory"],
+  ["Farol Comércio Ltda", "Lucas Almeida", ["巴西", "Brazil"], "fair"],
+  ["Iluminación Andina SAC", "Rosa Quispe", ["秘鲁", "Peru"], "site"],
+  ["Desert Glow LLC", "Omar Al Mansoori", ["阿联酋", "United Arab Emirates"], "fair"],
+  ["Al Bawaba Lighting", "Fatima Hassan", ["沙特阿拉伯", "Saudi Arabia"], "directory"],
+  ["Nour Electrics SAL", "Karim Haddad", ["黎巴嫩", "Lebanon"], "site"],
+  ["Nile Light Trading", "Amr Fathy", ["埃及", "Egypt"], "alibaba"],
+  ["Lumière d'Afrique SARL", "Aïcha Diallo", ["塞内加尔", "Senegal"], "referral"],
+  ["Safari Homes Ltd", "Brian Mwangi", ["肯尼亚", "Kenya"], "directory"],
+  ["Karoo Lighting (Pty) Ltd", "Johan Botha", ["南非", "South Africa"], "site"],
+  ["Zen Lumen KK", "Kenji Sato", ["日本", "Japan"], "alibaba"],
+  ["Haneul Lighting Co", "Park Ji-woo", ["韩国", "South Korea"], "fair"],
+  ["Lumina Trading Pte Ltd", "Tan Wei Ming", ["新加坡", "Singapore"], "site"],
+  ["Sinar Cahaya Sdn Bhd", "Nurul Aisyah", ["马来西亚", "Malaysia"], "directory"],
+  ["PT Terang Jaya", "Budi Santoso", ["印度尼西亚", "Indonesia"], "alibaba"],
+  ["Anand Lights Pvt Ltd", "Rohit Sharma", ["印度", "India"], "fair"],
+  ["Oz Bright Pty Ltd", "Liam Murphy", ["澳大利亚", "Australia"], "referral"],
+  ["Kiwi Lighting Ltd", "Hannah Reid", ["新西兰", "New Zealand"], "site"],
+  ["Luz del Sur SA", "Valentina Cruz", ["智利", "Chile"], "directory"],
+  ["Vards Belysning AS", "Nils Aas", ["挪威", "Norway"], "site"],
+  ["De Woonwinkel BV", "Sanne Bakker", ["荷兰", "Netherlands"], "alibaba"],
+  ["Lampenhaus Köln GmbH", "Tim Hoffmann", ["德国", "Germany"], "fair"],
+  ["Cosy Nest Ltd", "Georgia Mills", ["英国", "United Kingdom"], "directory"],
+  ["L'Atelier Lumière", "Hugo Bernard", ["法国", "France"], "site"],
+  ["Stockholms Ljus AB", "Anna Sjöberg", ["瑞典", "Sweden"], "referral"],
+  ["Raggio Luce SRL", "Marco Bianchi", ["意大利", "Italy"], "alibaba"],
+  ["LightHouse Ireland Ltd", "Seán Murphy", ["爱尔兰", "Ireland"], "directory"],
+  ["Bygg & Belysning AS", "Marius Flø", ["挪威", "Norway"], "fair"],
+  ["Světlo Plus s.r.o.", "Tomáš Dvořák", ["捷克", "Czechia"], "site"],
+  ["Luma Store Inc.", "Rachel Kim", ["美国", "United States"], "alibaba"],
+  ["Soluciones Lumina SAS", "Andrés Gómez", ["哥伦比亚", "Colombia"], "directory"]
+];
+var LEADS_OPEN = 38;
+function leadRow(p, i, sent) {
+  var r = { id: "p" + i, a: p[0], sub: p[1], b: p[2], src: p[3], t: "w.developTitle", st: "st.newLead" };
+  if (sent) r.doneAt = 0; else r.due = 0;
+  return r;
+}
+/* The daily development-email requirement, per role: only new reps have one, and only their Home
+   shows the module. How many are sent today follows from the list: the day's number less what is left. */
+var QUOTA = { rep: { day: 50 } };
+var REPLY_COLS = ["c.customer", "c.subject", "c.type", "c.due"], REPORT_COLS = ["c.report", "c.period", "c.to", "c.due"];
+function reportFacts(r) { return [["w.period", text(r.b)], ["w.to", thirdText(this, r)]]; }
 var QUEUES = [
-  { id: "enquiry", icon: "mail", rule: "rule.enquiry", cols: ["c.customer", "c.subject", "c.type", "c.due"], rows: [
-    { id: "e1", a: "Nordisk Hem AB", sub: "Anna Lindqvist", b: "Re: RFQ 20,000 pcs LED track light RTL-24", type: "reply", draft: true, due: -1, st: "st.askPrice", d1: -2 },
-    { id: "e2", a: "Kessler Home B.V.", sub: "Ruben de Vries", b: "Order PO-4821: delivery delayed, need a date this week", type: "reply", urgent: true, due: 0, st: "st.blocked" },
-    { id: "e3", a: "Bygmax AS", sub: "Ingrid Solberg", b: "Sample feedback: SL-12 spotlight, asking for an IP66 version", type: "reply", due: 0, st: "st.sample" },
-    { id: "e4", a: "Lumenhaus GmbH", sub: "Tobias Krüger", b: "Re: MOQ and lead time for downlight DL-18", type: "reply", draft: true, due: 3, st: "st.moq" },
-    { id: "e5", a: "Meridian Retail Inc.", sub: "Dana Whitfield", b: "New enquiry from website: 40 ft HQ of camp lights", type: "enquiry", due: 4, st: "st.newEnquiry" },
-    { id: "e6", a: "Aurora Distribution", sub: "Marta Kowalska", b: "Re: certification documents for the EU market", type: "reply", due: 6, st: "st.cert" }
+  { id: "enquiry", icon: "mail", hours: true, rule: "rule.enquiry", cols: REPLY_COLS, rows: [
+    { id: "e1", a: "Nordisk Hem AB", sub: "Anna Lindqvist", b: "Re: RFQ 20,000 pcs LED track light RTL-24", type: "reply", draft: true, arr: -15, hrs: -3, st: "st.askPrice" },
+    { id: "e2", a: "Meridian Retail Inc.", sub: "Dana Whitfield", b: "New enquiry from the website: 40 ft HQ camp lights", type: "enquiry", arr: -11, hrs: 1, st: "st.newEnquiry" },
+    { id: "e3", a: "Lumenhaus GmbH", sub: "Tobias Krüger", b: "Re: MOQ and lead time for downlight DL-18", type: "reply", draft: true, arr: -9, hrs: 3, st: "st.moq" },
+    { id: "e4", a: "Bygmax AS", sub: "Ingrid Solberg", b: "Sample feedback: SL-12 spotlight, asking for an IP66 version", type: "reply", arr: -5, hrs: 7, st: "st.sample" },
+    { id: "e5", a: "Hakodate Lighting KK", sub: "Yuki Tanaka", b: "Certification requirements for the Japanese market", type: "reply", arr: -3, hrs: 9, st: "st.jpCert" },
+    { id: "e6", a: "Casa Verde SRL", sub: "Luca Moretti", b: "Asking about a dealership", type: "reply", arr: -2, hrs: 10, st: "st.dealership" }
   ], done: [
     { id: "e7", a: "Hakodate Lighting KK", sub: "Yuki Tanaka", b: "Alibaba enquiry: 2,000 pcs wall washer WW-24", type: "enquiry", doneAt: -1 },
     { id: "e8", a: "Falkenberg Bygg AS", sub: "Göran Lindberg", b: "Spring 2026 catalogue request", type: "reply", doneAt: -2 }
   ] },
-  { id: "newTarget", icon: "userPlus", rule: "rule.first", cols: ["c.customer", "c.subject", "c.type", "c.due"], rows: [
-    { id: "n1", a: "Falkenberg Bygg AS", sub: "Göran Lindberg", b: ["2026 春季目录采购", "Spring 2026 catalogue buying"], type: "first", due: -2, st: "st.newLead", source: "src.fair" },
-    { id: "n2", a: "Hakodate Lighting KK", sub: "Yuki Tanaka", b: ["询盘:2,000 pcs 壁洗灯", "Enquiry: 2,000 pcs wall washers"], type: "first", due: 0, st: "st.newLead", source: "src.alibaba" },
-    { id: "n3", a: "Casa Verde SRL", sub: "Luca Moretti", b: ["咨询经销合作", "Asking about a dealership"], type: "first", due: 3, st: "st.newLead", source: "src.site" },
-    { id: "n4", a: "Trädgård & Hem AB", sub: "Sara Nyström", b: ["2025 年询过价，本周再次访问官网", "Quoted in 2025, back on the website this week"], type: "first", due: 5, st: "st.newLead", source: "src.revisit" }
+  { id: "quote", icon: "receipt", rule: "rule.quote", rec: "deal", cols: ["c.customer", "c.next", "c.quoted", "c.due"], rows: [
+    { id: "q1", a: "Nordic Living AS", sub: "Mari Holm", prod: "12,000 pcs bollard light BL-40", amt: 630000, stage: "quoted", b: FOLLOW_QUOTE, d1: -6, due: -5, st: "st.quotedNoReply" },
+    { id: "q2", a: "Alpenwohnen GmbH", sub: "Petra Moser", prod: "Recessed downlights RD-90", amt: 392000, stage: "quoted", b: FOLLOW_QUOTE, d1: -3, due: -2, st: "st.quotedNoReply" },
+    { id: "q3", a: "Gartenlicht GmbH", sub: "Jonas Feld", prod: "Outdoor spike lights", amt: 135000, stage: "quoted", b: FOLLOW_QUOTE, d1: -2, due: -1, st: "st.quotedNoReply" },
+    { id: "q4", a: "Møbel & Lys AS", sub: "Hans Dahl", prod: "1,200 pcs floor lamp FL-30", amt: 223000, stage: "quoted", b: ["报价已满一天，跟进一次", "A day has passed since the quote; follow up once"], d1: -1, due: 0, st: "st.quotedDay" },
+    { id: "q5", a: "Kompas BV", sub: "Sanne de Wit", prod: "Track light accessories", amt: 98000, stage: "quoted", b: ["报价明天满一天", "The quote is a day old tomorrow"], d1: 0, due: 1, st: "st.quotedNew" }
   ], done: [
-    { id: "n5", a: "Brightline Co", sub: "Jonas Ek", b: ["2026 年项目询价", "2026 project enquiry"], type: "first", doneAt: -3 }
+    { id: "q6", a: "Hem & Trädgård AS", sub: "Astrid Moen", prod: "500 pcs spike lights", amt: 42000, stage: "quoted", b: FOLLOW_QUOTE, d1: -3, doneAt: -2 },
+    { id: "q7", a: "Lichtwohnen GmbH", sub: "Petra Lindner", prod: "3,000 pcs downlight DL-12", amt: 96000, stage: "quoted", b: FOLLOW_QUOTE, d1: -5, doneAt: -4 }
   ] },
-  { id: "deal", icon: "trending", rule: null, limit: 20, cols: ["c.deal", "c.next", "c.stage", "c.due"], rows: [
-    { id: "d1", a: "Nordisk Hem AB", prod: "20,000 pcs RTL-24", amt: 860000, b: ["客户回复价格后确认样品", "Confirm samples once the customer answers the price"], stage: "quoted", due: -1, st: "st.repliedQuote", d1: -2 },
-    { id: "d2", a: "Kessler Home B.V.", prod: "5,000 pcs garden light GL-30", amt: 215000, b: ["给出新的发货日期", "Give a new delivery date"], stage: "negotiation", due: 0, st: "st.quietStage", days: 3 },
-    { id: "d3", a: "Bygmax AS", prod: "SL-12 spotlight samples", amt: 12000, b: ["确认 IP66 改版是否可行", "Confirm whether an IP66 version is possible"], stage: "eval", due: 0, st: "st.quietStage", days: 4 },
-    { id: "d4", a: "Lumenhaus GmbH", prod: "DL-18 downlight first order", amt: 348000, b: ["回复起订量和交期", "Answer MOQ and lead time"], stage: "inquiry", due: 1, st: "st.repliedQuote", d1: -1 },
-    { id: "d5", a: "Meridian Retail Inc.", prod: "40 ft HQ camp lights", amt: 520000, b: ["审核询盘并报价", "Review the enquiry and quote"], stage: "inquiry", due: 2, st: "st.quietStage", days: 5 },
-    { id: "d6", a: "Aurora Distribution", prod: "EU certification documents", amt: 186000, b: ["发送 CE、RoHS 文档", "Send the CE and RoHS documents"], stage: "needs", due: 3, st: "st.quietStage", days: 6 },
-    { id: "d7", a: "Brightline Co", prod: "6,000 pcs panel light PL-60", amt: 279000, b: ["21 天没有联系，回访", "Check in: 21 days without contact"], stage: "quoted", due: -3, st: "st.quietStage", days: 21 },
-    { id: "d8", a: "Casa Verde SRL", prod: "Dealership first order", amt: 350000, b: ["确认首批品类", "Confirm the first order's range"], stage: "needs", due: 2, st: "st.quietStage", days: 7 },
-    { id: "d9", a: "Falkenberg Bygg AS", prod: "Project: track lighting", amt: 442000, b: ["发送 2026 春季目录", "Send the 2026 spring catalogue"], stage: "eval", due: 4, st: "st.quietStage", days: 8 },
-    { id: "d10", a: "Hakodate Lighting KK", prod: "2,000 pcs wall washer WW-24", amt: 194000, b: ["确认日本市场的认证要求", "Confirm certification for Japan"], stage: "inquiry", due: 5, st: "st.quietStage", days: 6 },
-    { id: "d11", a: "Trädgård & Hem AB", prod: "Garden lighting range", amt: 236000, b: ["约一次电话", "Set up a call"], stage: "inquiry", due: 6, st: "st.quietStage", days: 9 },
-    { id: "d12", a: "Nordic Living AS", prod: "12,000 pcs bollard light BL-40", amt: 630000, b: ["两周没有回复报价", "Two weeks without an answer to the quote"], stage: "quoted", due: -5, st: "st.quietStage", days: 14 },
-    { id: "d13", a: "Sundvik AB", prod: "OEM desk lamp", amt: 485000, b: ["确认包装设计稿", "Confirm the packaging artwork"], stage: "negotiation", due: 1, st: "st.quietStage", days: 4 },
-    { id: "d14", a: "Vestkyst AS", prod: "Emergency exit lights", amt: 158000, b: ["询问采购计划", "Ask about the buying plan"], stage: "needs", due: 7, st: "st.quietStage", days: 10 },
-    { id: "d15", a: "Alpenwohnen GmbH", prod: "Recessed downlights RD-90", amt: 392000, b: ["发送修改后的报价", "Send the revised quote"], stage: "quoted", due: -2, st: "st.quietStage", days: 12 },
-    { id: "d16", a: "Home & Garden SARL", prod: "Solar garden lights", amt: 284000, b: ["确认样品寄送地址", "Confirm the sample address"], stage: "sampleSent", due: 3, st: "st.quietStage", days: 5 },
-    { id: "d17", a: "Delta Retail Group", prod: "Annual framework", amt: 1200000, b: ["跟进合同条款", "Follow up on contract terms"], stage: "negotiation", due: 2, st: "st.quietStage", days: 6 },
-    { id: "d18", a: "Bloom Interiors Ltd", prod: "Pendant lights PL-12", amt: 176000, b: ["18 天没有联系，回访", "Check in: 18 days without contact"], stage: "eval", due: -4, st: "st.quietStage", days: 18 },
-    { id: "d19", a: "Kompas BV", prod: "Track light accessories", amt: 98000, b: ["确认最小起订量", "Confirm the minimum order"], stage: "inquiry", due: 8, st: "st.quietStage", days: 11 },
-    { id: "d20", a: "Lysverk AS", prod: "Street lights SL-200", amt: 880000, b: ["安排验厂日期", "Arrange the factory audit"], stage: "negotiation", due: 1, st: "st.quietStage", days: 3 },
-    { id: "d21", a: "Møbel & Lys AS", prod: "Floor lamps FL-30", amt: 223000, b: ["发送样品费发票", "Send the sample invoice"], stage: "sampleSent", due: 4, st: "st.quietStage", days: 6 },
-    { id: "d22", a: "Gartenlicht GmbH", prod: "Outdoor spike lights", amt: 135000, b: ["12 天没有回复报价", "12 days without an answer to the quote"], stage: "quoted", due: -1, st: "st.quietStage", days: 12 },
-    { id: "d23", a: "Pohjola Valo Oy", prod: "Wi-Fi downlights DL-18W", amt: 417000, b: ["回复技术问题", "Answer the technical questions"], stage: "needs", due: 6, st: "st.quietStage", days: 7 }
+  { id: "sample", icon: "package", rule: "rule.sample", rec: "deal", cols: ["c.customer", "c.next", "c.sent", "c.due"],
+    facts: function (r) { return [["w.tracking", T(r.track, { date: dateWord(r.trDay) })]]; }, rows: [
+    { id: "s1", a: "Örebroljus AB", sub: "Track light RTL-36 sample set", stage: "sampleSent", b: FOLLOW_SAMPLE, d1: -12, track: "tr.delivered", trDay: -9, due: -5, st: "st.sampleWeek" },
+    { id: "s2", a: "Falkenberg Bygg AS", sub: "Garden spike lights, 4 pcs", stage: "sampleSent", b: FOLLOW_SAMPLE, d1: -9, track: "tr.delivered", trDay: -5, due: -2, st: "st.sampleWeek" },
+    { id: "s3", a: "Bloom Interiors Ltd", sub: "Pendant lights PL-12 sample", stage: "sampleSent", b: FOLLOW_SAMPLE, d1: -7, track: "tr.transit", due: 0, st: "st.sampleToday" },
+    { id: "s4", a: "Lysverk AS", sub: "Street lights SL-200 sample", stage: "sampleSent", b: WAIT_SAMPLE, d1: -5, track: "tr.transit", due: 2, st: "st.sampleSent" },
+    { id: "s5", a: "Bergen Home AS", sub: "LED strip kit sample", stage: "sampleSent", b: WAIT_SAMPLE, d1: -3, track: "tr.transit", due: 4, st: "st.sampleSent" }
   ], done: [
-    { id: "dd1", a: "Örebroljus AB", prod: "Track light RTL-36 sample set", amt: 6500, b: ["上一步：样品已寄出", "Last step: samples sent"], stage: "sampleSent", type: "followup", doneAt: -1 },
-    { id: "dd2", a: "Hem & Trädgård AS", prod: "500 pcs spike lights", amt: 42000, b: ["上一步：报价已发送", "Last step: quote sent"], stage: "quoted", type: "followup", doneAt: -2 },
-    { id: "dd3", a: "Lichtwohnen GmbH", prod: "3,000 pcs downlight DL-12", amt: 96000, b: ["上一步：需求已确认", "Last step: needs confirmed"], stage: "needs", type: "followup", doneAt: -4 }
+    { id: "s6", a: "Hem & Trädgård AS", sub: "Spike lights sample", stage: "sampleSent", b: FOLLOW_SAMPLE, d1: -10, doneAt: -1 },
+    { id: "s7", a: "Lichtwohnen GmbH", sub: "DL-12 downlight sample", stage: "sampleSent", b: FOLLOW_SAMPLE, d1: -14, doneAt: -3 }
   ] },
-  { id: "checkin", icon: "message", rule: "rule.checkin", cols: ["c.customer", "c.subject", "c.type", "c.due"], rows: [
-    { id: "k1", a: "Brightline Co", sub: "Jonas Ek", b: ["已经沉默 21 天", "Quiet for 21 days"], type: "checkin", due: -3, st: "st.quiet", d1: -21, days: 21 },
-    { id: "k2", a: "Nordic Living AS", sub: "Mari Holm", b: ["已经沉默 15 天", "Quiet for 15 days"], type: "checkin", due: -1, st: "st.quiet", d1: -15, days: 15 },
-    { id: "k3", a: "Bloom Interiors Ltd", sub: "Sophie Reed", b: ["已经沉默 18 天", "Quiet for 18 days"], type: "checkin", due: 0, st: "st.quiet", d1: -18, days: 18 },
-    { id: "k4", a: "Kompas BV", sub: "Sanne de Wit", b: ["你设置的跟进", "A follow-up you set"], type: "checkin", due: 0, st: "st.myFollowup", note: ["确认展会见面对接人", "Confirm who to meet at the fair"] },
-    { id: "k5", a: "Sundvik AB", sub: "Karin Berg", b: ["你设置的跟进", "A follow-up you set"], type: "checkin", due: 2, st: "st.myFollowup", note: ["包装设计稿确认后回电", "Call back once the artwork is confirmed"] }
+  { id: "develop", icon: "userPlus", rule: "rule.develop", rec: "customer", limit: 20, cols: ["c.customer", "c.country", "c.source", "c.due"],
+    facts: function (r) { return [["w.country", text(r.b)]]; },
+    rows: LEADS.slice(0, LEADS_OPEN).map(function (p, i) { return leadRow(p, i, false); }),
+    done: LEADS.slice(LEADS_OPEN).map(function (p, i) { return leadRow(p, LEADS_OPEN + i, true); }) },
+  { id: "email", icon: "mailOpen", hours: true, rule: "rule.email", cols: REPLY_COLS, rows: [
+    { id: "m1", a: "Kessler Home B.V.", sub: "Ruben de Vries", b: "PO-4821: delivery delayed, need a date this week", type: "reply", urgent: true, arr: -13, hrs: -1, st: "st.blocked" },
+    { id: "m2", a: "Sundvik AB", sub: "Karin Berg", b: "Confirm the packaging artwork for the OEM desk lamp", type: "reply", draft: true, arr: -7, hrs: 5, st: "st.artwork" },
+    { id: "m3", a: "Home & Garden SARL", sub: "Claire Dubois", b: "Proforma invoice for the sample fee", type: "reply", draft: true, arr: -4, hrs: 8, st: "st.invoice" },
+    { id: "m4", a: "Vestkyst AS", sub: "Nils Haugen", b: "CE certificates for the emergency exit lights", type: "reply", arr: -2, hrs: 10, st: "st.cert" },
+    { id: "m5", a: "Trädgård & Hem AB", sub: "Sara Nyström", b: "Can we move today's call to Monday?", type: "reply", arr: -1, hrs: 11, st: "st.meeting" }
   ], done: [
-    { id: "k6", a: "Casa Verde SRL", sub: "Luca Moretti", b: ["回访", "Check in"], type: "checkin", doneAt: -1 }
+    { id: "m6", a: "Lumenhaus GmbH", sub: "Tobias Krüger", b: "Bank details for the deposit", type: "reply", doneAt: 0 },
+    { id: "m7", a: "Hem & Trädgård AS", sub: "Astrid Moen", b: "Packing list for PO-5102", type: "reply", doneAt: -1 }
   ] },
-  { id: "draft", icon: "sparkles", rule: null, cols: ["c.customer", "c.subject", "c.type", "c.waiting"], rows: [
-    { id: "r1", a: "Nordisk Hem AB", sub: "Anna Lindqvist", b: "Reply: Re: RFQ 20,000 pcs LED track light RTL-24", type: "draft", due: -1, st: "st.draftReady" },
-    { id: "r2", a: "Lumenhaus GmbH", sub: "Tobias Krüger", b: "Reply: Re: MOQ and lead time for downlight DL-18", type: "draft", due: 0, st: "st.draftReady" },
-    { id: "r3", a: "Bygmax AS", sub: "Ingrid Solberg", b: ["你的请求：整理往来邮件并更新客户资料", "Your request: file the emails and update the customer"], type: "request", due: -1, st: "st.request" }
+  { id: "key", icon: "star", rule: "rule.key", rec: "customer", cols: ["c.customer", "c.next", "c.last", "c.due"], rows: [
+    { id: "k1", a: "Delta Retail Group", sub: "Ingrid Bauer", b: ["回访：问年度框架的补货计划", "Check in: ask about restocking under the annual framework"], c: -19, days: 19, due: -5, st: "st.noContact" },
+    { id: "k2", a: "Pohjola Valo Oy", sub: "Aino Virtanen", b: ["回访：问新品的销售情况", "Check in: ask how the new range is selling"], c: -16, days: 16, due: -2, st: "st.noContact" },
+    { id: "k3", a: "Huis & Tuin BV", sub: "Willem de Boer", b: ["回访：问春季目录的选品", "Check in: ask about the spring catalogue picks"], c: -15, days: 15, due: -1, st: "st.noContact" },
+    { id: "k4", a: "Aurora Distribution", sub: "Marta Kowalska", b: ["回访：问促销后的补货", "Check in: ask about restocking after the promotion"], c: -14, days: 14, due: 0, st: "st.noContact" }
   ], done: [
-    { id: "r4", a: "Kessler Home B.V.", sub: "Ruben de Vries", b: "Reply: delivery date for PO-4821", type: "draft", doneAt: -1 }
+    { id: "k5", a: "Lumenhaus GmbH", sub: "Tobias Krüger", b: ["回访", "Check in"], c: -1, doneAt: -1 }
   ] },
-  { id: "scheduled", icon: "calendar", rule: "rule.scheduled", cols: ["c.customer", "c.subject", "c.type", "c.sends"], rows: [
-    { id: "s1", a: "Casa Verde SRL", sub: "Luca Moretti", b: ["产品目录和经销政策介绍", "Catalogue and dealership terms"], type: "scheduled", due: 1, st: "st.willSend" },
-    { id: "s2", a: "Trädgård & Hem AB", sub: "Sara Nyström", b: ["2026 春季新品预告", "2026 spring preview"], type: "scheduled", due: 4, st: "st.willSend" }
-  ], done: [] }
+  { id: "push", icon: "megaphone", rule: "rule.push", rec: "customer", cols: ["c.customer", "c.next", "c.type", "c.due"], rows: [
+    { id: "u1", a: "Brightline Co", sub: "Jonas Ek", b: intro(NL60), type: "firstPush", due: 0, st: "st.pushFirst" },
+    { id: "u2", a: "Lichtwohnen GmbH", sub: "Petra Lindner", b: intro(DL18), type: "firstPush", due: 0, st: "st.pushFirst" },
+    { id: "u3", a: "Hem & Trädgård AS", sub: "Astrid Moen", b: intro(SL12), type: "morePush", d1: -7, due: 0, st: "st.pushMore" },
+    { id: "u4", a: "Vestre Belysning AS", sub: "Eirik Vang", b: intro(NL60), type: "firstPush", due: 0, st: "st.pushFirst" },
+    { id: "u5", a: "Lumen & Co Sàrl", sub: "Élie Fontaine", b: intro(SL12), type: "firstPush", due: 0, st: "st.pushFirst" },
+    { id: "u6", a: "Kompas BV", sub: "Sanne de Wit", b: intro(DL18), type: "morePush", d1: -7, due: 0, st: "st.pushMore" }
+  ], done: [
+    { id: "u7", a: "Gartenlicht GmbH", sub: "Jonas Feld", b: intro(SL12), type: "firstPush", doneAt: -1 }
+  ] },
+  { id: "holiday", icon: "gift", rule: "rule.holiday", rec: "customer", cols: ["c.customer", "c.greeting", "c.country", "c.due"],
+    facts: function (r) { return [["w.country", text(r.c)]]; }, rows: [
+    greeting("h1", "Hakodate Lighting KK", "Yuki Tanaka", LABOUR_DAY, 3, JAPAN, -4),
+    greeting("h2", "Osaka Denki Trading KK", "Kenji Morimoto", LABOUR_DAY, 3, JAPAN, -4),
+    greeting("h3", "Nagoya Light Works KK", "Ayumi Watanabe", LABOUR_DAY, 3, JAPAN, -4),
+    greeting("h4", "Meridian Retail Inc.", "Dana Whitfield", THANKSGIVING, 6, USA, -1),
+    greeting("h5", "Coastal Hardware Inc.", "Grace Miller", THANKSGIVING, 6, USA, -1)
+  ], done: [
+    { id: "h6", a: "Lakeside Living LLC", sub: "Dana Cole", b: [THANKSGIVING[0] + "问候", THANKSGIVING[1] + " greeting"], c: USA, doneAt: 0 }
+  ] },
+  { id: "show", icon: "ticket", rule: "rule.show", rec: "customer", cols: ["c.customer", "c.show", "c.type", "c.due"],
+    facts: function (r) { return [["w.show", r.show], ["w.city", text(r.city)]]; }, rows: [
+    invite("t1", "Fjordlys AS", "Ingeborg Dahl", NORDIC_SHOW, "toInvite", -14),
+    invite("t2", "Bergen Home AS", "Erik Sundby", NORDIC_SHOW, "toInvite", -14),
+    invite("t3", "MegaHome Sdn Bhd", "Ahmad Zulkifli", ASIA_SHOW, "toInvite", -2),
+    invite("t4", "Tromsø Lys AS", "Kaja Larsen", NORDIC_SHOW, "invited", 0, -14),
+    invite("t5", "HomeMart Pte Ltd", "Lim Jia Xin", ASIA_SHOW, "invited", 12, -10)
+  ], done: [
+    { id: "t6", a: "Hem & Trädgård AS", sub: "Astrid Moen", b: showCell(NORDIC_SHOW), type: "invited", doneAt: -3 }
+  ] },
+  { id: "silent", icon: "clock", rule: "rule.silent", rec: "customer", cols: ["c.customer", "c.next", "c.last", "c.due"], rows: [
+    { id: "c1", a: "Eastlight Trading Pte Ltd", sub: "Wei Chen", b: CHECK_BACK, c: -119, days: 119, due: -59, st: "st.noContact" },
+    { id: "c2", a: "Valon Maisema Oy", sub: "Pekka Lehtinen", b: CHECK_BACK, c: -106, days: 106, due: -46, st: "st.noContact" },
+    { id: "c3", a: "Lumière & Co SARL", sub: "Julien Morel", b: CHECK_BACK, c: -97, days: 97, due: -37, st: "st.noContact" },
+    { id: "c4", a: "Danmark Belysning A/S", sub: "Mette Kristensen", b: CHECK_BACK, c: -89, days: 89, due: -29, st: "st.noContact" },
+    { id: "c5", a: "Casa Luminosa SL", sub: "Pablo Ortega", b: CHECK_BACK, c: -81, days: 81, due: -21, st: "st.noContact" },
+    { id: "c6", a: "Wohnlicht GmbH", sub: "Steffi Brandt", b: CHECK_BACK, c: -74, days: 74, due: -14, st: "st.noContact" },
+    { id: "c7", a: "Nordlys Interiør AS", sub: "Håkon Bakke", b: CHECK_BACK, c: -68, days: 68, due: -8, st: "st.noContact" }
+  ], done: [
+    { id: "c8", a: "Vestre Lys AS", sub: "Ida Johansen", b: CHECK_BACK, c: -63, doneAt: -1 }
+  ] },
+  { id: "weekly", icon: "fileText", rule: "rule.weekly", rec: "report", report: true, cols: REPORT_COLS, facts: reportFacts, rows: [
+    { id: "w1", a: ["周工作报表", "Weekly report"], b: ["11 月 16 – 22 日", "16–22 Nov"], to: "up", due: 0, st: "st.weekTodo", t: ["提交本周工作报表", "Submit this week's report"] }
+  ], done: [
+    { id: "w2", a: ["周工作报表", "Weekly report"], b: ["11 月 9 – 15 日", "9–15 Nov"], to: "up", doneAt: -7 }
+  ] },
+  { id: "monthly", icon: "chartColumn", rule: "rule.monthly", rec: "report", report: true, cols: REPORT_COLS, facts: reportFacts, rows: [
+    { id: "o1", a: ["月工作报表", "Monthly report"], b: ["11 月 1 – 30 日", "1–30 Nov"], to: "up", due: 10, st: "st.monthTodo", t: ["提交本月工作报表", "Submit this month's report"] }
+  ], done: [
+    { id: "o2", a: ["月工作报表", "Monthly report"], b: ["10 月 1 – 31 日", "1–31 Oct"], to: "up", doneAt: -21 }
+  ] }
 ];
 /* What the manager still has of their own, per module; the owner has none. */
-var SLICE = { rep: null, manager: { enquiry: 2, newTarget: 1, deal: 4, checkin: 1, draft: 1, scheduled: 0 }, owner: {} };
+var SLICE = { rep: null, manager: { enquiry: 2, quote: 1, sample: 0, email: 1, key: 1, push: 1, holiday: 0, show: 1, silent: 1, weekly: 1, monthly: 1 }, owner: {} };
 
 /* ── Team activity ──
    Operations per day for the seven days ending at the sample now (a Saturday first), who was
@@ -923,8 +1132,8 @@ var SCENES = [
   { id: "loading", group: "home", key: "sc.loading", note: "n.loading", run: function () { base("rep"); state.load = { goal: "loading", tasks: "loading" }; } },
   { id: "error", group: "home", key: "sc.error", note: "n.error", run: function () { base("rep"); state.load = { goal: "error", tasks: "ready" }; } },
   { id: "enquiry", group: "queue", key: "sc.enquiry", note: "n.enquiry", run: function () { base("rep"); openQueue("enquiry"); } },
-  { id: "newTarget", group: "queue", key: "sc.newTarget", note: "n.newTarget", run: function () { base("rep"); openQueue("newTarget"); } },
-  { id: "deal", group: "queue", key: "sc.deal", note: "n.deal", run: function () { base("rep"); openQueue("deal"); } },
+  { id: "quote", group: "queue", key: "sc.quote", note: "n.quote", run: function () { base("rep"); openQueue("quote"); } },
+  { id: "develop", group: "queue", key: "sc.develop", note: "n.develop", run: function () { base("rep"); openQueue("develop"); } },
   { id: "item", group: "queue", key: "sc.item", note: "n.item", run: function () { base("rep"); openQueue("enquiry"); state.win = 0; } },
   { id: "manager", group: "manager", key: "sc.manager", note: "n.manager", run: function () { base("manager"); } },
   { id: "owner", group: "manager", key: "sc.owner", note: "n.owner", run: function () { base("owner"); } },
@@ -1104,14 +1313,15 @@ function rankHtml(g) {
 }
 function kpiStrip(f) {
   var items = [
-    ["kpi.deals_won", String(f.deals[0]), " / " + f.deals[1]],
-    ["kpi.new_customers", String(f.customers[0]), " / " + f.customers[1]],
-    ["kpi.pipeline_added", money(f.pipeline[0]), " / " + money(f.pipeline[1])],
-    ["kpi.win_rate", f.winRate[0] + "%", " / " + f.winRate[1] + "%"],
-    ["kpi.customer_touches", String(f.touches[0]), " / " + f.touches[1]]
+    ["kpi.deals_won", String(f.deals[0]), String(f.deals[1])],
+    ["kpi.new_customers", String(f.customers[0]), String(f.customers[1])],
+    ["kpi.pipeline_added", money(f.pipeline[0]), money(f.pipeline[1])],
+    ["kpi.win_rate", f.winRate[0] + "%", f.winRate[1] + "%"],
+    ["kpi.customer_touches", String(f.touches[0]), String(f.touches[1])]
   ];
+  /* The target may wrap under a long value (English amounts), never into the next figure. */
   return '<div data-od-id="kpis"><h3 class="sr-only">' + esc(T("g.otherTargets")) + '</h3><dl class="kpis">' + items.map(function (it) {
-    return "<div><dt>" + esc(T(it[0])) + '</dt><dd><span aria-hidden="true">' + esc(it[1]) + '<span class="of">' + esc(it[2]) + "</span></span></dd></div>";
+    return "<div><dt>" + esc(T(it[0])) + "</dt><dd><span>" + esc(it[1]) + '<wbr> <span class="of">/ ' + esc(it[2]) + "</span></span></dd></div>";
   }).join("") + "</dl></div>";
 }
 function goalSection() {
@@ -1153,38 +1363,58 @@ function queueRows(q) {
   return rows.filter(function (r) { return !done[r.id]; });
 }
 function queueCounts(q) {
-  var rows = state.cleared ? [] : queueRows(q), late = 0, today = 0;
-  rows.forEach(function (r) { if (r.due < 0 && q.cols[3] !== "c.waiting") late += 1; if (r.due === 0) today += 1; });
-  return { n: rows.length, late: late, today: today };
+  var rows = state.cleared ? [] : queueRows(q), late = 0, today = 0, first = null, last = null;
+  rows.forEach(function (r) {
+    var d;
+    if (isLate(q, r)) late += 1;
+    else if (isToday(q, r)) today += 1;
+    else { d = dueDay(q, r); first = first === null ? d : Math.min(first, d); last = last === null ? d : Math.max(last, d); }
+  });
+  /* `next` is the one day everything still-waiting row is due on, when they share it. */
+  return { n: rows.length, late: late, today: today, next: late || today || first !== last ? null : first };
+}
+/* The modules this role's Home shows: New customer outreach only where there is a daily number. */
+function homeQueues() {
+  return QUEUES.filter(function (q) { return q.id !== "develop" || Boolean(QUOTA[state.role]); });
+}
+function quotaSent(left) { return QUOTA[state.role].day - left; }
+/* The tile's second line, in parts that each stay on one line: what is late and due today, or the
+   one day everything still waiting is due on. */
+function tileParts(q, c) {
+  if (c.n === 0) return [T("t.none")];
+  if (q.id === "develop") return [T("t.quota", { sent: quotaSent(c.n), day: QUOTA[state.role].day })];
+  var parts = [];
+  if (c.late) parts.push(T("t.overdue", { n: c.late }));
+  if (c.today) parts.push(T("t.today", { n: c.today }));
+  if (parts.length) return parts;
+  return [c.next === null ? T("t.notYet") : T("d.on", { date: dateWord(c.next) })];
 }
 function tasksSection() {
   var h = '<div data-od-id="tasks"><div class="sec-head"><h2>' + esc(T("t.title"));
+  var queues = homeQueues();
   if (state.role !== "owner" && state.load.tasks !== "loading" && state.load.tasks !== "error") {
     var total = 0;
-    QUEUES.forEach(function (q) { total += queueCounts(q).n; });
+    queues.forEach(function (q) { total += queueCounts(q).n; });
     h += '<span class="count">' + esc(T("t.total", { n: total })) + "</span>";
   }
   h += "</h2></div>";
   if (state.role === "owner") return h + '<p class="sentence is-muted">' + esc(T("t.noneAll")) + "</p></div>";
   if (state.load.tasks === "loading") {
     h += '<div class="tiles" aria-busy="true"><p class="sr-only" role="status">' + esc(T("p.loading")) + "</p>";
-    for (var k = 0; k < 6; k += 1) h += '<div class="tile">' + sk("24px", 20) + sk("56%", 16) + sk("34%", 28) + sk("72%", 16) + "</div>";
+    for (var k = 0; k < queues.length; k += 1) h += '<div class="tile">' + sk("24px", 20) + sk("56%", 16) + sk("34%", 28) + sk("72%", 16) + "</div>";
     return h + "</div></div>";
   }
   if (state.load.tasks === "error") {
     return h + '<div class="alert" role="alert"><p>' + esc(T("t.loadError")) + '</p><button type="button" class="btn btn-outline" data-act="retry" data-id="tasks">' + esc(T("p.retry")) + "</button></div></div>";
   }
   h += '<div class="tiles">';
-  QUEUES.forEach(function (q) {
-    var c = queueCounts(q);
-    var parts = [];
-    if (c.late) parts.push(T("t.overdue", { n: c.late }));
-    if (c.today) parts.push(T("t.today", { n: c.today }));
-    var sub = c.n === 0 ? T("t.none") : parts.length ? parts.join(" · ") : T("t.notYet");
+  queues.forEach(function (q) {
+    var c = queueCounts(q), sub = tileParts(q, c);
     h += '<button type="button" class="tile' + (c.n === 0 ? " is-zero" : "") + '" data-act="open-queue" data-id="' + q.id + '" aria-label="' + esc(T("t.tileLabel", { name: T("q." + q.id), n: c.n })) + '">' +
       '<span class="tile-icon" aria-hidden="true">' + icon(q.icon, 20) + '</span><span class="tile-name" aria-hidden="true">' + esc(T("q." + q.id)) + "</span>" +
       '<span class="tile-count" aria-hidden="true">' + c.n + '<span class="unit">' + esc(T("t.unit")) + "</span></span>" +
-      '<span class="tile-sub" aria-hidden="true">' + esc(sub) + '</span><span class="tile-go" aria-hidden="true">' + icon("chevronRight", 16) + "</span></button>";
+      '<span class="tile-sub" aria-hidden="true">' + sub.map(function (p, i) { return "<span>" + esc(p) + (i < sub.length - 1 ? "\u00A0·" : "") + "</span>"; }).join(" ") + "</span>" +
+      '<span class="tile-go" aria-hidden="true">' + icon("chevronRight", 16) + "</span></button>";
   });
   return h + "</div></div>";
 }
@@ -1209,17 +1439,22 @@ function queueById(id) {
   for (var i = 0; i < QUEUES.length; i += 1) if (QUEUES[i].id === id) return QUEUES[i];
   return null;
 }
-function isLate(q, r) { return r.due < 0 && q.cols[3] !== "c.waiting"; }
+function isLate(q, r) { return q.hours ? r.hrs < 0 : r.due < 0; }
+/* The day of the deadline, counted from the sample now. */
+function dueDay(q, r) { return q.hours ? dayIndex(shift(0, r.hrs)) : r.due; }
+function isToday(q, r) { return !isLate(q, r) && dueDay(q, r) === 0; }
 function stateText(r) {
-  return T(r.st, { date: dayWord(r.st === "st.willSend" ? r.due : r.d1), days: r.days, source: T(r.source), stage: T("stage." + r.stage), note: r.note ? L(r.note) : "" });
+  var d = r.d1 !== undefined ? r.d1 : r.hdate !== undefined ? r.hdate : r.c;
+  return T(r.st, { date: dateWord(d), days: r.days, time: r.arr === undefined ? "" : timeWord(r.arr), source: r.src ? T("src." + r.src) : "", holiday: r.holiday ? text(r.holiday) : "", opens: r.open === undefined ? "" : dateWord(r.open) });
 }
 function dueWord(q, r) {
-  if ("doneAt" in r) return T("d.doneAt", { date: dayWord(r.doneAt) });
-  if (q.cols[3] === "c.waiting") return r.due < 0 ? T("d.waitingOn", { n: -r.due }) : T("d.waitingToday");
-  if (q.cols[3] === "c.sends") return T("d.sendsOn", { date: dayWord(r.due) });
+  if ("doneAt" in r) return T("d.doneAt", { date: dateWord(r.doneAt) });
+  if (q.hours) return r.hrs < 0 ? T("d.overdueH", { n: -r.hrs }) : T("d.leftH", { n: r.hrs });
   if (r.due < 0) return T(r.due === -1 ? "d.late1" : "d.late", { n: -r.due });
-  return r.due === 0 ? T("d.today") : T("d.on", { date: dayWord(r.due) });
+  return r.due === 0 ? T("d.today") : T("d.on", { date: dateWord(r.due) });
 }
+/* One number for how overdue a row is, so rows counted in hours and in days sort alike. */
+function dueKey(q, r) { return q.hours ? r.hrs / 24 : r.due; }
 /* Open rows and done rows of a module for the signed-in person. A row marked done in this
    session moves to Done with today's date. */
 function listParts(q) {
@@ -1239,47 +1474,69 @@ function listRows(q) {
   var parts = listParts(q), rows;
   if (state.tab === "done") rows = parts.done.slice().sort(function (a, b) { return b.doneAt - a.doneAt; });
   else {
-    rows = parts.open.filter(function (r) { return state.tab === "all" || (state.tab === "overdue" && isLate(q, r)) || (state.tab === "today" && r.due === 0); });
+    rows = parts.open.filter(function (r) { return state.tab === "all" || (state.tab === "overdue" && isLate(q, r)) || (state.tab === "today" && isToday(q, r)); });
     /* Default order is Review's: Urgent on top, then the most overdue first. */
-    rows.sort(function (a, b) { return (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || a.due - b.due; });
+    rows.sort(function (a, b) { return (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || dueKey(q, a) - dueKey(q, b); });
   }
   if (state.query) {
     var qq = state.query.toLowerCase();
-    rows = rows.filter(function (r) { return (r.a + " " + (r.sub || "") + " " + text(r.b) + " " + T("ty." + r.type)).toLowerCase().indexOf(qq) >= 0; });
+    rows = rows.filter(function (r) { return searchText(q, r).toLowerCase().indexOf(qq) >= 0; });
   }
   if (state.sort) {
     var key = state.sort.key, dir = state.sort.dir;
     rows.sort(function (a, b) {
-      var va = key === "d" ? ("doneAt" in a ? -9 - a.doneAt : a.due) : key === "a" ? a.a : key === "b" ? text(a.b) : a.stage ? T("stage." + a.stage) : T("ty." + a.type);
-      var vb = key === "d" ? ("doneAt" in b ? -9 - b.doneAt : b.due) : key === "a" ? b.a : key === "b" ? text(b.b) : b.stage ? T("stage." + b.stage) : T("ty." + b.type);
+      var va = sortValue(q, a, key), vb = sortValue(q, b, key);
       return (va < vb ? -1 : va > vb ? 1 : 0) * dir;
     });
   }
   return rows;
 }
-function text(v) { return typeof v === "string" ? v : L(v); }
+/* Sample copy is a string, or a [zh, en] pair; a number is a day offset. */
+function text(v) { return typeof v === "string" ? v : typeof v === "number" ? dateWord(v) : L(v); }
 function tabCounts(q) {
   var parts = listParts(q), late = 0, today = 0;
-  parts.open.forEach(function (r) { if (isLate(q, r)) late += 1; if (r.due === 0) today += 1; });
+  parts.open.forEach(function (r) { if (isLate(q, r)) late += 1; if (isToday(q, r)) today += 1; });
   return { all: parts.open.length, overdue: late, today: today, done: parts.done.length };
 }
-function typeCell(q, r) {
-  if (q.id === "deal") return '<span class="type">' + esc(T("stage." + r.stage)) + "</span>";
-  var h = r.urgent ? '<span class="type is-urgent">' + esc(T("ty.urgent")) + "</span> " : "";
-  return h + '<span class="type' + (r.draft ? " is-ai" : "") + '">' + esc(T(r.draft ? "ty.draft" : "ty." + r.type)) + "</span>";
+/* The third column is Review's task type where the kind already has one; the newer kinds show a
+   date, a source, a country or the person a report goes to there. */
+function thirdText(q, r) {
+  var k = q.cols[2];
+  if (k === "c.type") return (r.urgent ? T("ty.urgent") + " " : "") + T(r.draft ? "ty.draft" : "ty." + r.type);
+  if (k === "c.source") return T("source." + r.src);
+  if (k === "c.to") return sellerName(sellerById(ME[state.role === "manager" ? "owner" : "manager"].id));
+  /* A date column reads the row's date field: `c`, or the day the quote or sample went out. */
+  var v = r.c === undefined ? r.d1 : r.c;
+  return v === undefined ? "" : text(v);
 }
-function rowHtml(q, r, idx) {
+function thirdCell(q, r) {
+  if (q.cols[2] !== "c.type") return '<span class="type">' + esc(thirdText(q, r)) + "</span>";
+  return (r.urgent ? '<span class="type is-urgent">' + esc(T("ty.urgent")) + "</span> " : "") + '<span class="type' + (r.draft ? " is-ai" : "") + '">' + esc(T(r.draft ? "ty.draft" : "ty." + r.type)) + "</span>";
+}
+/* What a row is called in the window and to a screen reader: its task, or a set title — a copy
+   key that takes the customer's name, or a [zh, en] pair. */
+function rowTitle(q, r) { return typeof r.t === "string" ? T(r.t, { name: text(r.a) }) : r.t ? text(r.t) : text(r.b); }
+function searchText(q, r) { return text(r.a) + " " + (r.sub ? text(r.sub) + " " : "") + rowTitle(q, r) + " " + thirdText(q, r); }
+function sortValue(q, r, key) {
+  if (key === "d") return "doneAt" in r ? -9 - r.doneAt : dueKey(q, r);
+  if (key === "a") return text(r.a);
+  if (key === "b") return text(r.b);
+  /* A date column sorts by the day itself, not by the order its words happen to sort as text. */
+  var v = r.c === undefined ? r.d1 : r.c;
+  return typeof v === "number" ? v : thirdText(q, r);
+}
+function rowHtml(q, r) {
   var open = !("doneAt" in r);
   var sub = r.prod ? r.prod + " · " + money(r.amt) : r.sub;
   var h = "<tr" + (open ? "" : ' class="is-static"') + '><td data-col="a">';
   h += open
-    ? '<button type="button" class="row-open" data-act="open-item" data-id="' + r.id + '" aria-label="' + esc(T("l.openRow", { customer: r.a, task: text(r.b) })) + '">' + esc(r.a) + "</button>"
-    : '<span class="row-open is-static">' + esc(r.a) + "</span>";
-  if (sub) h += '<span class="sub">' + esc(sub) + "</span>";
+    ? '<button type="button" class="row-open" data-act="open-item" data-id="' + r.id + '" aria-label="' + esc(T("l.openRow", { customer: text(r.a), task: rowTitle(q, r) })) + '">' + esc(text(r.a)) + "</button>"
+    : '<span class="row-open is-static">' + esc(text(r.a)) + "</span>";
+  if (sub) h += '<span class="sub">' + esc(text(sub)) + "</span>";
   h += "</td>";
   h += '<td data-col="b">' + esc(text(r.b)) + "</td>";
-  h += '<td data-col="c">' + typeCell(q, r) + "</td>";
-    h += '<td data-col="d"><span class="due">' + esc(dueWord(q, r)) + "</span></td></tr>";
+  h += '<td data-col="c">' + thirdCell(q, r) + "</td>";
+  h += '<td data-col="d"><span class="due">' + esc(dueWord(q, r)) + "</span></td></tr>";
   return h;
 }
 function emptyBlock(q) {
@@ -1289,9 +1546,10 @@ function emptyBlock(q) {
 }
 function queuePage() {
   var q = queueById(state.queue), rows = listRows(q), counts = tabCounts(q);
+  var quota = q.id === "develop" ? '<p class="page-desc">' + esc(T("t.quotaLeft", { sent: quotaSent(counts.all), day: QUOTA[state.role].day, left: counts.all })) + "</p>" : "";
   var h = '<div class="page">';
   h += '<header class="page-head"><nav class="crumbs" aria-label="' + esc(T("p.crumbs")) + '"><button type="button" data-act="home">' + esc(T("nv.home")) + "</button>" + icon("chevronRight", 18) +
-    '<h1 id="page-title" tabindex="-1">' + esc(T("q." + q.id)) + '</h1><button type="button" class="info" data-act="info" data-id="' + q.id + '" aria-label="' + esc(T("l.infoLabel")) + '" aria-haspopup="dialog"' + (state.info && state.info.key === q.id ? ' aria-expanded="true"' : "") + ">" + icon("info", 16) + "</button></nav></header>";
+    '<h1 id="page-title" tabindex="-1">' + esc(T("q." + q.id)) + '</h1><button type="button" class="info" data-act="info" data-id="' + q.id + '" aria-label="' + esc(T("l.infoLabel")) + '" aria-haspopup="dialog"' + (state.info && state.info.key === q.id ? ' aria-expanded="true"' : "") + ">" + icon("info", 16) + "</button></nav>" + quota + "</header>";
   h += '<div class="tabline"><div class="tablist" role="tablist" aria-label="' + esc(T("l.tabs")) + '">';
   ["all", "overdue", "today", "done"].forEach(function (t) {
     h += '<button type="button" class="tab" role="tab" data-act="tab" data-id="' + t + '" aria-selected="' + String(state.tab === t) + '" aria-controls="rows">' + esc(T("tab." + t)) + '<span class="n">' + counts[t] + "</span></button>";
@@ -1304,24 +1562,36 @@ function queuePage() {
 function fact(label, value, cls) {
   return '<div class="fact"><dt>' + esc(label) + '</dt><dd' + (cls ? ' class="' + cls + '"' : "") + ">" + esc(value) + "</dd></div>";
 }
+/* What the window shows under the state: the facts that explain this kind of task, then its rule.
+   A module's own facts give [label key, value]. */
+function windowFacts(q, r) {
+  var f = [["w.state", stateText(r)]];
+  if (r.draft) f.push(["w.atlas", T("w.draftReady"), "is-ai"]);
+  if (r.arr !== undefined) f.push(["w.arrived", timeWord(r.arr)]);
+  if (r.prod && r.amt) f.push(["w.amount", money(r.amt)]);
+  if (r.stage) f.push(["w.stage", T("stage." + r.stage)]);
+  if (q.facts) q.facts(r).forEach(function (p) { f.push(p); });
+  if (q.rule) f.push(["w.rule", T(q.rule)]);
+  return f.map(function (p) { return [T(p[0]), p[1], p[2]]; });
+}
 function windowHtml(q, rows) {
   var i = state.win, r = rows[i];
   if (!r) return "";
   var h = '<div class="scrim" data-act="win-close"></div><div class="window" id="win" role="dialog" aria-modal="true" aria-labelledby="win-title" tabindex="-1">';
-  h += '<div class="win-head"><div class="win-top"><div class="win-who"><span class="name">' + esc(r.a) + "</span>" + (r.sub ? '<span class="muted">' + esc(r.sub) + "</span>" : "") + (r.draft ? '<span class="tag">' + esc(T("w.aiDrafted")) + "</span>" : "") + "</div>";
+  h += '<div class="win-head"><div class="win-top"><div class="win-who"><span class="name">' + esc(text(r.a)) + "</span>" + (r.sub ? '<span class="muted">' + esc(text(r.sub)) + "</span>" : "") + (r.draft ? '<span class="tag">' + esc(T("w.aiDrafted")) + "</span>" : "") + "</div>";
   h += '<div class="win-step"><span class="n">' + esc(T("w.of", { i: i + 1, n: rows.length })) + "</span>";
   h += '<button type="button" class="icon-btn" data-act="win-step" data-id="-1" aria-label="' + esc(T("w.prev")) + '"' + (i === 0 ? " disabled" : "") + ">" + icon("chevronLeft", 16) + "</button>";
   h += '<button type="button" class="icon-btn" data-act="win-step" data-id="1" aria-label="' + esc(T("w.next")) + '"' + (i === rows.length - 1 ? " disabled" : "") + ">" + icon("chevronRight", 16) + "</button></div></div>";
-  h += '<div class="win-sub"><h2 id="win-title">' + esc(text(r.b)) + '</h2><span class="win-due">' + (r.urgent ? '<span class="urgent">' + esc(T("ty.urgent")) + "</span> · " : "") + esc(dueWord(q, r)) + "</span></div></div>";
-  h += '<dl class="win-body">' + fact(T("w.state"), stateText(r));
-  if (r.draft) h += fact(T("w.atlas"), T("w.draftReady"), "is-ai");
-  if (r.prod) h += fact(T("w.amount"), money(r.amt)) + fact(T("w.stage"), T("stage." + r.stage));
-  if (q.rule) h += fact(T("w.rule"), T(q.rule));
-  h += "</dl>";
-  var openLabel = q.id === "deal" ? T("w.open", { name: T("rec.deal") }) : q.id === "newTarget" || q.id === "checkin" ? T("w.open", { name: T("rec.customer") }) : T("w.openReview");
+  h += '<div class="win-sub"><h2 id="win-title">' + esc(rowTitle(q, r)) + '</h2><span class="win-due">' + (r.urgent ? '<span class="urgent">' + esc(T("ty.urgent")) + "</span> · " : "") + esc(dueWord(q, r)) + "</span></div></div>";
+  h += '<dl class="win-body">' + windowFacts(q, r).map(function (p) { return fact(p[0], p[1], p[2]); }).join("") + "</dl>";
+  /* A report is written where the reports live, so its main action leaves this prototype. */
+  var openLabel = q.rec ? T("w.open", { name: T("rec." + q.rec) }) : T("w.openReview");
   h += '<div class="win-foot"><button type="button" class="btn btn-quiet" data-act="win-close">' + esc(T("w.later")) + "</button>";
   h += '<button type="button" class="btn btn-outline" data-act="out" data-text="' + esc(openLabel) + '">' + esc(openLabel) + "</button>";
-  h += '<button type="button" class="btn btn-primary" data-act="mark-done">' + esc(T("w.done")) + "</button></div>";
+  h += q.report
+    ? '<button type="button" class="btn btn-primary" data-act="out" data-text="' + esc(T("w.writeReport")) + '">' + esc(T("w.writeReport")) + "</button>"
+    : '<button type="button" class="btn btn-primary" data-act="mark-done">' + esc(T("w.done")) + "</button>";
+  h += "</div>";
   h += '<button type="button" class="win-close" data-act="win-close" aria-label="' + esc(T("w.close")) + '">' + icon("close", 16) + "</button></div>";
   return h;
 }
@@ -1508,7 +1778,7 @@ function renderRail() {
   });
   document.getElementById("scene-list").innerHTML = list + "</div>";
   document.getElementById("scene-select").innerHTML = select + "</optgroup>";
-  document.getElementById("rail-note").textContent = T(state.note || (state.scene ? sceneById(state.scene).note : "n.enquiry"));
+  document.getElementById("rail-note").textContent = T(state.note || (state.scene ? sceneById(state.scene).note : "n.list"));
 }
 function renderChrome() {
   var zh = state.locale === "zh";
@@ -1631,6 +1901,8 @@ document.addEventListener("click", function (e) {
   if (!el) return;
   var act = el.getAttribute("data-act"), id = el.getAttribute("data-id"), i, rows, r;
   if (act !== "sheet-open" && state.sheet) state.sheet = false;
+  /* Moving to another page starts at its top, as a navigation does. */
+  var moves = { home: 1, "open-queue": 1, "activity-open": 1, "act-person": 1, "act-all": 1 };
   if (act === "home") {
     state.view = "home"; state.win = null; state.scene = state.role; state.note = null; state.focusSel = "#page-title";
   }
@@ -1638,7 +1910,7 @@ document.addEventListener("click", function (e) {
   else if (act === "open-queue") {
     openQueue(id);
     state.scene = sceneById(id).id === id ? id : null;
-    state.note = "n.enquiry";
+    state.note = "n.list";
     state.focusSel = "#page-title";
   }
   else if (act === "tab") { state.tab = id; state.more = false; state.sort = null; }
@@ -1667,7 +1939,7 @@ document.addEventListener("click", function (e) {
     r = rows[state.win];
     var next = rows[state.win + 1] || rows[state.win - 1];
     (state.markedDone[q.id] = state.markedDone[q.id] || {})[r.id] = true;
-    state.toast = T("w.doneToast", { title: text(r.b) });
+    state.toast = T("w.doneToast", { title: rowTitle(q, r) });
     state.win = null;
     state.focusSel = next ? ['[data-act="open-item"][data-id="' + next.id + '"]', "#page-title"] : "#page-title";
   }
@@ -1696,6 +1968,7 @@ document.addEventListener("click", function (e) {
   else if (act === "panel-toggle") { state.panel = !state.panel; state.focusSel = '[data-act="panel-toggle"]'; }
   else if (act === "sheet-open") { state.sheet = true; state.focusSel = ".sheet .nav-row"; }
   else if (act === "sheet-close") { state.sheet = false; state.focusSel = ".topbar [data-act=\"sheet-open\"]"; }
+  if (moves[act]) window.scrollTo(0, 0);
   render();
 });
 
