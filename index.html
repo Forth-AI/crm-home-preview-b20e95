@@ -328,8 +328,10 @@ svg{display:block;flex:none}
 .win-foot{display:flex;justify-content:flex-end;gap:var(--space-2);padding:var(--space-4) var(--space-6);border-top:1px solid var(--wb-line)}
 .win-close{position:absolute;top:var(--space-4);right:var(--space-4);display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--radius-md);color:var(--wb-muted)}
 .win-close:hover{background:var(--muted);color:var(--wb-you-ink)}
-.toast{position:absolute;right:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:var(--space-2);max-width:min(24rem,calc(100% - 32px));padding:var(--space-3) var(--space-4);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);box-shadow:0 8px 24px color-mix(in oklch,var(--wb-you-ink) 14%,transparent);font-size:var(--type-body);animation:rise-soft var(--dur-enter) var(--ease)}
+/* Fixed to the viewport: on a phone the page is taller than the screen, and a confirmation at the foot of the document would not be seen. */
+.toast{position:fixed;right:16px;bottom:16px;z-index:90;pointer-events:none;display:flex;align-items:center;gap:var(--space-2);max-width:min(24rem,calc(100% - 32px));padding:var(--space-3) var(--space-4);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);box-shadow:0 8px 24px color-mix(in oklch,var(--wb-you-ink) 14%,transparent);font-size:var(--type-body);animation:rise-soft var(--dur-enter) var(--ease)}
 .toast svg{color:var(--wb-done-ink)}
+.toast.is-leaving{opacity:0;transition:opacity var(--dur-state) var(--ease)}
 @keyframes rise-soft{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 /* ── Team activity ── */
@@ -406,9 +408,9 @@ svg{display:block;flex:none}
   .table td[data-col="b"]{margin-top:var(--space-1);overflow-wrap:anywhere}
   .table td[data-col="c"],.table td[data-col="d"]{display:inline-block;margin-top:var(--space-1)}
   /* Type and due share one line: the row is a grid, so the separator never ends a line on its own. */
-  .table:not(.act) tbody tr{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);align-items:baseline;column-gap:var(--space-1)}
-  .table:not(.act) td{display:block;width:auto}
-  .table:not(.act) td[data-col="a"],.table:not(.act) td[data-col="b"]{grid-column:1 / -1}
+  .table:not(.act):not(.mg):not(.grid):not(.stages) tbody tr{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);align-items:baseline;column-gap:var(--space-1)}
+  .table:not(.act):not(.mg):not(.grid):not(.stages) td{display:block;width:auto}
+  .table:not(.act):not(.mg):not(.grid):not(.stages) td[data-col="a"],.table:not(.act):not(.mg):not(.grid):not(.stages) td[data-col="b"]{grid-column:1 / -1}
   .table td[data-col="c"]::after{content:" · ";color:var(--wb-muted)}
   .table.act tbody tr{display:flex;flex-direction:column}
   .table.act td{display:block}
@@ -423,6 +425,123 @@ svg{display:block;flex:none}
   .table.act .days i{width:8px;height:10px}
 }
 .lbl{display:none;font-size:var(--type-label);font-weight:400;color:var(--wb-muted)}
+/* ── Management pages ── */
+.nav-label{padding:var(--space-4) var(--space-3) var(--space-2);font-size:var(--type-caption);font-weight:500;color:var(--wb-muted)}
+.table.mg .name{display:block;font-weight:500;color:var(--wb-you-ink)}
+.table.mg .name.is-muted{font-weight:400;color:var(--wb-muted)}
+.table.mg .name+.tag,.table.mg .row-open+.tag{margin-left:var(--space-2)}
+.table.mg .you{margin-left:var(--space-2);font-size:var(--type-label);font-weight:400;color:var(--wb-muted)}
+.table.mg .of{font-size:var(--type-label);color:var(--wb-muted)}
+.table.mg .act-col{white-space:nowrap}
+.table.mg .chips{display:inline-flex;flex-wrap:wrap;gap:var(--space-1);vertical-align:middle}
+.table.mg.is-new td{background:var(--wb-canvas)}
+.table tbody tr.is-you td,.table tbody tr.is-you th{background:var(--wb-selected)}
+.table tbody tr.is-total td,.table tbody tr.is-total th{font-weight:600;background:var(--wb-canvas)}
+.table .is-muted{color:var(--wb-muted)}
+.tag.is-watch{background:var(--wb-selected);border-color:transparent}
+.tag.is-risk{background:var(--wb-you-ink);border-color:var(--wb-you-ink);color:var(--background)}
+.tag.is-none{border-style:dashed}
+.level{font-weight:600}
+.level.is-warn{color:var(--wb-danger-ink)}
+.st-done{color:var(--wb-muted)}
+.st-missing,.st-waiting{font-weight:500}
+.m-note{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-2)}
+.m-note .is-muted{color:var(--wb-muted)}
+.stepper{display:inline-flex;align-items:center;gap:var(--space-1);font-size:var(--type-body);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stepper span{min-width:128px;text-align:center}
+.stepper .icon-btn:disabled{color:var(--wb-muted);opacity:.55;cursor:default;background:none}
+.block{display:flex;flex-direction:column;gap:var(--space-2)}
+.block h2{font-size:var(--type-section);font-weight:600;line-height:1.4}
+/* A number or date typed into a table cell or a sentence. */
+.cell{height:32px;min-width:0;width:112px;padding:0 var(--space-2);border:1px solid var(--wb-line);border-radius:var(--radius-md);background:var(--background);font-size:var(--type-body);font-variant-numeric:tabular-nums;text-align:right;transition:border-color var(--dur-fast) var(--ease)}
+.cell:focus-visible{outline:2px solid var(--ring);outline-offset:0;border-color:var(--ring)}
+.cell[aria-invalid=true]{border-color:var(--wb-danger-ink)}
+.cell::placeholder{color:var(--wb-muted);font-size:var(--type-label)}
+.cell.is-date{width:168px;text-align:left}
+.cell.is-wide{width:min(240px,100%);text-align:left}
+.cell.is-inline{display:inline-block;width:64px;height:28px;margin:0 var(--space-1);text-align:center;vertical-align:middle}
+.scroll-x{max-width:100%;overflow-x:auto;padding-bottom:var(--space-1)}
+.table.grid{min-width:720px}
+.table.grid th{white-space:nowrap}
+.table.grid th.r{text-align:right}
+.table.grid th[scope=row]{width:112px;padding:var(--space-2);border-top:1px solid var(--wb-line);font-weight:500;text-align:left;white-space:nowrap}
+.table.grid td{padding:var(--space-2);white-space:nowrap}
+.table.grid .cell{width:104px}
+.table.stages{max-width:360px}
+.table.stages th[scope=row]{padding:var(--space-2) 0;border-top:1px solid var(--wb-line);font-weight:400;white-space:nowrap}
+.table.stages td{padding:var(--space-2);white-space:nowrap}
+.unit{margin-left:var(--space-1);font-size:var(--type-label);color:var(--wb-muted)}
+/* Toggles: a chip that can be on or off, and a switch. */
+.chip{display:inline-flex;align-items:center;height:28px;padding:0 var(--space-3);border:1px solid var(--wb-line);border-radius:var(--radius-full);font-size:var(--type-label);color:var(--wb-muted);white-space:nowrap;transition:background-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.chip:hover{background:var(--muted);color:var(--wb-you-ink)}
+.chip.is-on{background:var(--wb-selected);border-color:transparent;color:var(--wb-you-ink);font-weight:500}
+.switch{position:relative;display:inline-block;flex:none;width:32px;height:18px;border-radius:var(--radius-full);background:var(--wb-selected);transition:background-color var(--dur-fast) var(--ease)}
+.switch .knob{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:var(--radius-full);background:var(--background);box-shadow:0 1px 2px color-mix(in oklch,var(--black) 20%,transparent);transition:transform var(--dur-state) var(--ease)}
+.switch.is-on{background:var(--primary)}
+.switch.is-on .knob{transform:translateX(14px)}
+.pick{display:inline-flex;gap:var(--space-1);margin:0 var(--space-1);vertical-align:middle}
+.pick-btn{height:28px;min-width:32px;padding:0 var(--space-2);border:1px solid var(--wb-line);border-radius:var(--radius-sm);font-size:var(--type-label);color:var(--wb-muted);white-space:nowrap;transition:background-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.pick-btn:hover{background:var(--muted);color:var(--wb-you-ink)}
+.pick-btn.is-on{background:var(--wb-selected);border-color:transparent;color:var(--wb-you-ink);font-weight:500}
+/* The twelve rules: the module on the left, its sentence with the number in it on the right. */
+.rules{display:flex;flex-direction:column}
+.rule{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-4);padding:var(--space-4) 0;border-top:1px solid var(--wb-line)}
+.rule:first-child{padding-top:0;border-top:0}
+.rule-name{display:flex;align-items:center;gap:var(--space-2);min-width:0;font-weight:500;color:var(--wb-you-ink)}
+.rule-name svg{color:var(--wb-muted)}
+.rule-body{display:flex;flex-direction:column;gap:var(--space-1);min-width:0}
+.rule-body .sentence{line-height:28px}
+.rule-body .applies{font-size:var(--type-label);color:var(--wb-muted)}
+/* A form inside a window. */
+.form{display:flex;flex-direction:column;gap:var(--space-4)}
+.frow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4)}
+.frow.is-col{flex-direction:column;align-items:stretch;gap:var(--space-2)}
+.flabel{flex:none;min-width:72px;font-size:var(--type-label);color:var(--wb-muted)}
+.input.area{height:auto;min-height:96px;padding:var(--space-3);line-height:1.5;resize:vertical}
+.form-err{font-size:var(--type-body);color:var(--wb-danger-ink)}
+/* The facts of a window sit side by side while there is room, then wrap. */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-4)}
+.rep{display:flex;flex-direction:column;gap:var(--space-2)}
+.rep h3{font-size:var(--type-body);font-weight:600;line-height:1.5}
+.rep ul{display:flex;flex-direction:column;gap:var(--space-1);padding-left:var(--space-5);list-style:disc}
+/* The save bar waits over the foot of the stage while a page has unsaved edits. */
+.page.has-bar{padding-bottom:calc(var(--space-12) + var(--space-8))}
+.savebar{position:fixed;z-index:30;bottom:var(--space-4);display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);padding:var(--space-3) var(--space-4);border:1px solid var(--border);border-radius:var(--radius);background:var(--popover);box-shadow:0 8px 24px color-mix(in oklch,var(--wb-you-ink) 14%,transparent);animation:rise-soft var(--dur-enter) var(--ease)}
+.savebar p{flex:1 1 12rem;min-width:0;font-size:var(--type-body);color:var(--wb-you-ink)}
+.savebar [role=alert]{color:var(--wb-danger-ink)}
+/* A broadcast on Home: one calm line, the level marked on its word only. */
+.banner{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);padding:var(--space-3) var(--space-4);border:1px solid var(--wb-line);border-radius:var(--radius);background:var(--background)}
+.banner>svg{color:var(--wb-muted)}
+.banner-text{flex:1 1 16rem;min-width:0;font-size:var(--type-body);line-height:1.5;color:var(--wb-you-ink)}
+.banner-text .level{margin-right:var(--space-2)}
+/* Management tables stack like the people table does; the targets grid keeps its columns and scrolls. */
+@container stage (max-width:639px){
+  .table.mg:not(.act) tbody tr{display:flex;flex-direction:column;padding:var(--space-3) 0;border-top:1px solid var(--wb-line)}
+  .tabline+#m-panel .table.mg tbody tr:first-child{border-top:0;padding-top:0}
+  .table.mg:not(.act) td{display:block;width:100%;min-width:0;margin-top:var(--space-1)}
+  .table.mg td:empty{display:none}
+  .table.mg td[data-col="a"]{margin-top:0}
+  .table.mg:not(.act) td::after{content:none}
+  .table.mg .row-open,.table.mg .sub{white-space:normal;overflow-wrap:anywhere}
+  .table.mg tbody tr.is-you{background:var(--wb-selected);padding-left:var(--space-3);padding-right:var(--space-3);border-radius:var(--radius-sm)}
+  .table.mg tbody tr.is-you td{background:none}
+  .table.mg .lbl{display:inline;margin-right:var(--space-2)}
+  .table.mg .chips{display:inline-flex;margin-top:var(--space-1)}
+  .table.mg .act-col{margin-top:var(--space-2)}
+  /* The targets grid and the stage table stay tables on a phone and scroll sideways inside their region; the card layout above leaves them alone. */
+  .table.grid thead{display:table-header-group}
+  .table.grid tbody tr,.table.stages tbody tr{padding:0}
+  .table.grid,.table.grid tbody,.table.grid tr,.table.grid td,.table.stages,.table.stages tbody,.table.stages tr,.table.stages td{display:block;width:auto}
+  .table.grid,.table.grid tbody,.table.grid tr{display:table;width:100%}
+  .table.grid thead,.table.grid tbody,.table.stages tbody{display:table-row-group}
+  .table.grid tr,.table.stages tr{display:table-row}
+  .table.grid td,.table.grid th[scope=row],.table.stages td{display:table-cell}
+  .table.grid th.r{display:table-cell}
+  .rule{grid-template-columns:minmax(0,1fr);gap:var(--space-2)}
+  .stepper span{min-width:0}
+  .cell.is-wide{width:100%}
+  .savebar{bottom:var(--space-3)}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -591,7 +710,86 @@ zh: {
   "a.infoLabel":"团队动态包括什么","a.watchLabel":"需要关注怎么算",
   "a.watchInfo":"逾期跟进：过了到期日的跟进任务。沉默客户：一段时间没有联系的客户。停滞客户：业务停在某一阶段超过设定天数的客户。",
   "a.personCrumb":"{name}的操作记录","a.denied":"团队动态仅面向所有者和管理员。","a.backHome":"返回首页",
-  "lbl.last":"最近操作","lbl.days":"活跃","lbl.ops":"操作","lbl.watch":"需要关注"
+  "lbl.last":"最近操作","lbl.days":"活跃","lbl.ops":"操作","lbl.watch":"需要关注",
+
+  "g.manage":"管理页面",
+  "sc.mOverview":"团队概览","sc.mPerson":"成员概况","sc.mGoals":"销售目标","sc.mGoalsMgr":"销售目标 · 经理","sc.mRules":"待办规则","sc.mLists":"重点客户名单","sc.mWarns":"预警规则","sc.mCast":"广播","sc.mReports":"工作报表","sc.mReport":"阅读周报","sc.repCast":"首页 · 收到广播",
+  "n.mOverview":"每位成员一行。健康状态按逾期跟进加沉默客户的数量分档：0 个是健康，1–2 个是观察，3 个及以上是有风险，没有未结业务的是无业务。每行只有一个操作：所有者进操作记录，经理提醒两天以上没有活动的人。点名字看这个人的概况。",
+  "n.mPerson":"成员概况：所选周期的数字和最近活动。所有者可以从这里进操作记录，也可以提醒两天以上没有活动的人。",
+  "n.mGoals":"每位销售的六项目标按季度设置，用词和校验与产品「设置 › 销售目标」相同。保存后，首页的目标、排名和团队概览跟着变。下面是各阶段的成交概率。",
+  "n.mGoalsMgr":"经理在这里只能查看自己的一行。",
+  "n.mRules":"十二个待办模块各自的规则：待办什么时候出现。数字和选项可以直接改，保存后生效。原型里已有的待办数量不按新规则重算；新客户开发的每天数量和新销售名单会同步到首页。",
+  "n.mLists":"规则里提到的名单：新销售、重点客户、主推产品、展会、节日。所有者可以增删；名单是示例数据。",
+  "n.mWarns":"预警规则自动触发，每条写明什么时候触发、通知谁、出现在哪里。所有者和管理员可以改，经理只读。",
+  "n.mCast":"广播由管理者手写：发给谁、什么级别、出现在哪里。发送后，收件人的首页顶部出现最新一条还没看过的广播，见场景「首页 · 收到广播」。",
+  "n.mReports":"团队的周报和月报在一个地方看。点已交的读内容、写评语；没交的可以催交，催交是一条只发给这个人的广播。",
+  "n.mReport":"周报内容：业绩数字、本周小结、下周计划。经理可以写评语。",
+  "n.repCast":"首页顶部是最新一条还没看过的广播。级别只标在「警告」这个词上。",
+  "n.manage":"管理页面：团队概览、销售目标、待办规则、预警广播、工作报表。从左侧导航进入。",
+  "nv.manage":"管理","nv.goals":"销售目标","nv.rules":"待办规则","nv.warns":"预警广播","nv.reports":"工作报表",
+  "m.quarter":"季度","m.week":"周","m.month":"月","m.prev":"上一个","m.next":"下一个","m.action":"操作",
+  "m.pending":"{n} 处更改未保存","m.discard":"放弃","m.remove":"移除","m.cancel":"取消","m.close":"关闭",
+  "m.err.date":"要选一个日期。","m.err.required":"这一栏要填。",
+  "go.title":"销售目标",
+  "go.intro":"按季度为每位销售设置目标。周和月目标是季度目标按天数分摊；年度为各季度相加。所有者和管理员可以修改；其他角色只能只读查看本人一行。",
+  "go.introOthers":"你在这里只能查看自己的目标。",
+  "go.quarterMeta":"{range} · 金额单位为元",
+  "go.save":"保存更改","go.savedNote":"更改已保存。","go.cannotClear":"已设置的目标无法清空，请输入新数值。","go.wholeNumber":"请输入不小于 1 的整数。","go.rateRange":"成交率为 1–100 的整数。","go.stageInvalid":"成交概率为 0–100 的整数，或留空。",
+  "go.gridLabel":"销售目标","go.grid.seller":"销售","go.grid.notSet":"未设置","go.grid.teamTotal":"团队合计","go.grid.avgRate":"平均 {value}%",
+  "go.k.revenue_won":"已成交金额（¥）","go.k.deals_won":"成交笔数","go.k.new_customers":"新客户数","go.k.pipeline_added":"新增业务金额（¥）","go.k.win_rate":"成交率","go.k.customer_touches":"客户触达",
+  "go.cellLabel":"{name}的{kpi}目标","go.stageLabel":"{stage}的成交概率",
+  "go.stages.heading":"各阶段成交概率","go.stages.description":"业务自身没有成交概率时，预测使用其阶段的成交概率；业务自身的概率优先。",
+  "ov.title":"团队概览","ov.tabsLabel":"显示哪些成员","ov.tab.all":"全部","ov.tab.attention":"需要关注","ov.tab.behind":"落后于目标",
+  "ov.col.health":"健康状态",
+  "ov.health.good":"健康","ov.health.watch":"观察","ov.health.risk":"有风险","ov.health.none":"无业务",
+  "ov.help.month":"这个月最需要帮助：{names}。","ov.help.quarter":"这个季度最需要帮助：{names}。","ov.help.year":"今年最需要帮助：{names}。","ov.helpSource":"来自团队记录，不是排名。",
+  "ov.openPerson":"查看{name}的概况","ov.records":"操作记录","ov.nudge":"提醒 TA","ov.taskCreated":"已创建任务",
+  "ov.nudgeBody":"为 {name} 创建一条团队可见的任务，TA 已有 {days} 天以上没有活动。","ov.nudgeNever":"{name} 加入后还没有任何活动。为 TA 创建一条团队可见的任务。",
+  "ov.taskLabel":"任务标题","ov.taskDefault":"跟进一下你的未结业务","ov.createTask":"创建任务","ov.createdToast":"已为 {name} 创建任务。",
+  "ov.empty":"这个标签下没有成员。","ov.showAll":"查看全部",
+  "ru.title":"待办规则","ru.tabsLabel":"规则和名单",
+  "ru.tab.rules":"规则","ru.tab.newReps":"新销售","ru.tab.key":"重点客户","ru.tab.products":"主推产品","ru.tab.shows":"展会","ru.tab.holidays":"节日",
+  "ru.ruleLabel":"{name}的时限","ru.pickLabel":"{name}的提交时间","ru.applies":"适用：",
+  "ru.to.enquiry":"全部销售","ru.to.quote":"全部销售","ru.to.sample":"全部销售","ru.to.develop":"「新销售」名单里的成员","ru.to.email":"全部销售","ru.to.key":"重点客户的负责人","ru.to.push":"全部销售","ru.to.holiday":"有该国家客户的销售","ru.to.show":"全部销售","ru.to.silent":"全部销售","ru.to.weekly":"全部销售","ru.to.monthly":"全部销售",
+  "mr.enquiry":"询盘到达后{n}内回复","mr.quote":"报价发出后{n}内跟进","mr.sample":"样品寄出满{n}后开始跟进","mr.develop":"新销售每天至少发{n}，没有发够会提醒","mr.email":"邮件到达后{n}内回复",
+  "mr.key":"重点客户每{n}至少沟通一次","mr.push":"主推产品每{n}推广一次","mr.holiday":"假期前{n}发出问候","mr.show":"展会开始前{n}发出邀请","mr.silent":"超过{n}没有联系的客户会出现在待办里",
+  "mr.weekly":"每周{w} 17:00 前提交给直属经理","mr.monthly":"每月{d}前提交给直属经理",
+  "mu.hours":"小时","mu.days":"天","mu.weeks":"周","mu.months":"个月","mu.mails":"封","mu.one.hours":"小时","mu.one.days":"天","mu.one.weeks":"周","mu.one.months":"个月","mu.one.mails":"封",
+  "wd.mon":"一","wd.tue":"二","wd.wed":"三","wd.thu":"四","wd.fri":"五","wd.sat":"六","wd.sun":"日",
+  "mo.d1":"1 日","mo.d15":"15 日","mo.last":"最后一个工作日",
+  "ru.col.day":"每天至少发送","ru.col.until":"算作新销售直到","ru.col.owner":"负责人","ru.col.product":"产品","ru.col.show":"展会","ru.col.dates":"日期","ru.col.holiday":"节日","ru.col.date":"日期",
+  "ru.dayWord":"{n} 封",
+  "ru.add.newReps":"添加新销售","ru.add.key":"添加重点客户","ru.add.products":"添加主推产品","ru.add.shows":"添加展会","ru.add.holidays":"添加节日",
+  "wa.title":"预警广播","wa.tabsLabel":"查看哪一类","wa.tab.rules":"预警规则","wa.tab.cast":"广播","wa.write":"发广播","wa.cast":"广播",
+  "wa.col.case":"情形","wa.col.to":"通知谁","wa.col.chan":"出现在","wa.col.on":"启用","wa.col.text":"内容","wa.col.sent":"发送时间","wa.col.read":"已读",
+  "wa.to.self":"本人","wa.to.manager":"经理","wa.chan.home":"首页","wa.chan.mail":"邮件","wa.chan.wecom":"企业微信",
+  "wa.n.enquiry":"询盘超时未回复","wa.d.enquiry":"询盘超过了「待回复询盘」的时限。",
+  "wa.n.email":"日常邮件超时未回复","wa.d.email":"客户来信超过了「待回复日常沟通邮件」的时限。",
+  "wa.n.quote":"报价后没有跟进","wa.d.quote":"报价发出后超过了「报价跟进」的时限。",
+  "wa.n.develop":"开发邮件没有发够","wa.d.develop":"当天 18:00 仍未发够「新客户开发」的数量。",
+  "wa.n.key":"重点客户超期未沟通","wa.d.key":"重点客户超过了「重点客户定期沟通」的周期。",
+  "wa.n.silent":"客户超过两个月未联系","wa.d.silent":"客户超过了「客户定期沟通」的时限。",
+  "wa.n.report":"工作报表没有交","wa.d.report":"过了「周工作报表」或「月工作报表」的提交时间。",
+  "wa.n.target":"目标落后","wa.d.target":"已成交金额低于按比例目标 20% 以上。",
+  "wa.ruleLabel":"启用「{name}」","wa.off":"已停用",
+  "wa.err.rule":"打开的规则要选通知谁，也要选出现的位置。",
+  "wa.level":"级别","wa.level.notice":"提醒","wa.level.warn":"警告",
+  "wa.everyone":"全部销售","wa.people":"{n} 人","wa.read":"{read} / {n}","wa.openCast":"查看这条广播",
+  "wa.newTitle":"写广播","wa.toLabel":"发给","wa.some":"选定的人","wa.textLabel":"内容","wa.textPlaceholder":"写给团队的话","wa.chanLabel":"出现在","wa.relLabel":"关联待办","wa.relNone":"无",
+  "wa.err.text":"先写上要广播的内容。","wa.err.people":"至少选一个人。","wa.err.chan":"至少选一个出现的位置。",
+  "wa.send":"发送","wa.sentToast":"已发送给 {n} 人。","wa.seeTodo":"查看{name}","wa.gotIt":"知道了",
+  "rp.title":"工作报表","rp.tabsLabel":"报表类型","rp.tab.weekly":"周报","rp.tab.monthly":"月报",
+  "rp.col.status":"状态","rp.col.won":"成交金额","rp.col.sentAt":"提交时间",
+  "rp.st.done":"已提交","rp.st.missing":"未提交","rp.st.waiting":"待提交",
+  "rp.byToday":"今天 17:00 前","rp.byDate":"{date}前","rp.late":"已过提交时间",
+  "rp.summary":"已交 {done} 份，还有 {left} 份{due}。","rp.allIn":"{done} 份都已提交。","rp.dueLeft.today":"今天 17:00 前交","rp.dueLeft.soon":"{date}前交","rp.dueLeft.late":"没有交",
+  "rp.openReport":"阅读{name}的{report}","rp.reportName.weekly":"周报","rp.reportName.monthly":"月报","rp.kind.weekly":"周报","rp.kind.monthly":"月报",
+  "rp.h.summary.weekly":"本周小结","rp.h.summary.monthly":"本月小结","rp.h.plan.weekly":"下周计划","rp.h.plan.monthly":"下月计划",
+  "rp.summaryT.weekly":"本周成交 {won}，新增客户 {n} 个，联系客户 {m} 次。","rp.summaryT.monthly":"本月成交 {won}，新增客户 {n} 个，联系客户 {m} 次。",
+  "rp.planGeneric.weekly":"跟进本周报过价的客户。","rp.planGeneric.monthly":"跟进本月报过价的客户。",
+  "rp.comment":"经理评语","rp.noComment":"还没有评语。","rp.writeComment":"写评语","rp.commentPlaceholder":"写给{name}的话","rp.saveComment":"保存评语","rp.commentToast":"已保存评语。",
+  "rp.notIn":"{name}的{report}还没有交。",
+  "rp.urge":"催交","rp.urgeText.waiting":"{name}，{report}还没有交，请在{due}提交。","rp.urgeText.missing":"{name}，{report}还没有交，请今天补交。","rp.urgedToast":"已提醒{name}提交{report}。",
 },
 en: {
   "proto.title":"CRM Home","proto.sub":"Design prototype · sample data",
@@ -728,7 +926,86 @@ en: {
   "a.infoLabel":"What Team activity includes","a.watchLabel":"How Needs a look is counted",
   "a.watchInfo":"Overdue follow-ups: follow-up tasks past their due date. Quiet customers: customers not contacted for a while. Stalled customers: customers whose deal has sat in one stage longer than the set number of days.",
   "a.personCrumb":"{name}'s operations","a.denied":"Team activity is for owners and admins.","a.backHome":"Back to Home",
-  "lbl.last":"Last active","lbl.days":"Active","lbl.ops":"Operations","lbl.watch":"Needs a look"
+  "lbl.last":"Last active","lbl.days":"Active","lbl.ops":"Operations","lbl.watch":"Needs a look",
+
+  "g.manage":"Management pages",
+  "sc.mOverview":"Team overview","sc.mPerson":"Member overview","sc.mGoals":"Sales targets","sc.mGoalsMgr":"Sales targets · manager","sc.mRules":"To-do rules","sc.mLists":"Key accounts","sc.mWarns":"Warning rules","sc.mCast":"Broadcasts","sc.mReports":"Reports","sc.mReport":"Reading a weekly report","sc.repCast":"Home · broadcast received",
+  "n.mOverview":"One row per seller. Health sorts by overdue follow-ups plus quiet customers: none is Healthy, 1–2 is Watch, 3 or more is At risk, and no open deal is No open deals. Each row has one action: an owner opens the operations, a manager nudges whoever has had no activity for two days or more. Click a name for that person's overview.",
+  "n.mPerson":"A member's overview: the figures for the chosen period and when they were last active. An owner can open the operations from here and nudge whoever has had no activity for two days or more.",
+  "n.mGoals":"Each seller's six targets are set by quarter, with the same words and checks as the product's Settings › Sales targets. Once saved, Home's targets, ranking and the team overview follow. Below is the win chance of each stage.",
+  "n.mGoalsMgr":"A manager only gets to look at their own row here.",
+  "n.mRules":"The rule behind each of the twelve modules: when a to-do appears. Numbers and choices can be changed and take effect once saved. The to-do counts already in this prototype are not worked out again from new rules; the daily number for New customer outreach and the new-reps list do reach Home.",
+  "n.mLists":"The lists the rules name: new reps, key accounts, featured products, trade shows, holidays. An owner adds and removes; the lists are sample data.",
+  "n.mWarns":"A warning rule fires by itself; each says when, who is told and where it appears. Owners and admins change them, a manager reads them.",
+  "n.mCast":"A broadcast is written by management: who it goes to, its level, where it appears. Once sent, the newest one a seller has not seen waits at the top of their Home, see the scene Home · broadcast received.",
+  "n.mReports":"The team's weekly and monthly reports in one place. Open one that is in to read it and comment; one that is not can be asked for, which is a broadcast to that person alone.",
+  "n.mReport":"A weekly report: the figures, the week in short, next week's plan. A manager can comment.",
+  "n.repCast":"The top of Home holds the newest broadcast this seller has not seen. The level is marked on its word only.",
+  "n.manage":"Management pages: team overview, sales targets, to-do rules, warnings and broadcasts, reports. They open from the navigation on the left.",
+  "nv.manage":"Manage","nv.goals":"Sales targets","nv.rules":"To-do rules","nv.warns":"Warnings and broadcasts","nv.reports":"Reports",
+  "m.quarter":"Quarter","m.week":"Week","m.month":"Month","m.prev":"Previous","m.next":"Next","m.action":"Action",
+  "m.pending":"{n} unsaved changes","m.discard":"Discard","m.remove":"Remove","m.cancel":"Cancel","m.close":"Close",
+  "m.err.date":"Pick a date.","m.err.required":"Fill this in.",
+  "go.title":"Sales targets",
+  "go.intro":"Targets are set per seller for each quarter. Week and month targets are the quarter's, spread by days; the year adds up its quarters. Owners and admins change them; everyone else sees only their own row, read-only.",
+  "go.introOthers":"You can only look at your own targets here.",
+  "go.quarterMeta":"{range} · money in whole yuan",
+  "go.save":"Save changes","go.savedNote":"Changes saved.","go.cannotClear":"A set target can't be cleared — type a new number.","go.wholeNumber":"Enter a whole number, 1 or more.","go.rateRange":"Win rate is a whole number from 1 to 100.","go.stageInvalid":"A win chance is a whole number from 0 to 100, or left empty.",
+  "go.gridLabel":"Sales targets","go.grid.seller":"Seller","go.grid.notSet":"Not set","go.grid.teamTotal":"Team total","go.grid.avgRate":"avg {value}%",
+  "go.k.revenue_won":"Revenue won (¥)","go.k.deals_won":"Deals won","go.k.new_customers":"New customers","go.k.pipeline_added":"Pipeline added (¥)","go.k.win_rate":"Win rate","go.k.customer_touches":"Customer touches",
+  "go.cellLabel":"{name}'s {kpi} target","go.stageLabel":"Win chance of {stage}",
+  "go.stages.heading":"Win chance by stage","go.stages.description":"Used for forecasts when a deal has no win chance of its own. A deal's own win chance is used first.",
+  "ov.title":"Team overview","ov.tabsLabel":"Which members to show","ov.tab.all":"All","ov.tab.attention":"Needs attention","ov.tab.behind":"Behind target",
+  "ov.col.health":"Health",
+  "ov.health.good":"Healthy","ov.health.watch":"Watch","ov.health.risk":"At risk","ov.health.none":"No open deals",
+  "ov.help.month":"Who needs help this month: {names}.","ov.help.quarter":"Who needs help this quarter: {names}.","ov.help.year":"Who needs help this year: {names}.","ov.helpSource":"From team records, not the ranking.",
+  "ov.openPerson":"Open {name}'s overview","ov.records":"Operations","ov.nudge":"Nudge","ov.taskCreated":"Task created",
+  "ov.nudgeBody":"Create a task the team can see for {name}, who has had no activity for {days} days or more.","ov.nudgeNever":"{name} has had no activity since joining. Create a task the team can see for them.",
+  "ov.taskLabel":"Task title","ov.taskDefault":"Follow up on your open deals","ov.createTask":"Create task","ov.createdToast":"Task created for {name}.",
+  "ov.empty":"No one in this view.","ov.showAll":"Show everyone",
+  "ru.title":"To-do rules","ru.tabsLabel":"Rules and lists",
+  "ru.tab.rules":"Rules","ru.tab.newReps":"New reps","ru.tab.key":"Key accounts","ru.tab.products":"Featured products","ru.tab.shows":"Trade shows","ru.tab.holidays":"Holidays",
+  "ru.ruleLabel":"Timing of {name}","ru.pickLabel":"When {name} is due","ru.applies":"Applies to: ",
+  "ru.to.enquiry":"Every seller","ru.to.quote":"Every seller","ru.to.sample":"Every seller","ru.to.develop":"People on the New reps list","ru.to.email":"Every seller","ru.to.key":"Owners of key accounts","ru.to.push":"Every seller","ru.to.holiday":"Sellers with customers in that country","ru.to.show":"Every seller","ru.to.silent":"Every seller","ru.to.weekly":"Every seller","ru.to.monthly":"Every seller",
+  "mr.enquiry":"Reply within {n} of an enquiry arriving","mr.quote":"Follow up {n} after a quote is sent","mr.sample":"Start following up {n} after a sample is sent","mr.develop":"New reps send at least {n} a day; anyone short is reminded","mr.email":"Reply within {n} of a customer email arriving",
+  "mr.key":"Contact key accounts at least once every {n}","mr.push":"Promote featured products once every {n}","mr.holiday":"Send greetings {n} before a holiday","mr.show":"Send invitations {n} before a trade show","mr.silent":"Customers with no contact for over {n} appear in the to-do list",
+  "mr.weekly":"Send to your manager by 17:00 every {w}","mr.monthly":"Send to your manager {d}",
+  "mu.hours":"hours","mu.days":"days","mu.weeks":"weeks","mu.months":"months","mu.mails":"emails","mu.one.hours":"hour","mu.one.days":"day","mu.one.weeks":"week","mu.one.months":"month","mu.one.mails":"email",
+  "wd.mon":"Mon","wd.tue":"Tue","wd.wed":"Wed","wd.thu":"Thu","wd.fri":"Fri","wd.sat":"Sat","wd.sun":"Sun",
+  "mo.d1":"by day 1","mo.d15":"by day 15","mo.last":"by the last working day",
+  "ru.col.day":"At least a day","ru.col.until":"Counts as new until","ru.col.owner":"Owner","ru.col.product":"Product","ru.col.show":"Trade show","ru.col.dates":"Dates","ru.col.holiday":"Holiday","ru.col.date":"Date",
+  "ru.dayWord":"{n} emails",
+  "ru.add.newReps":"Add a new rep","ru.add.key":"Add a key account","ru.add.products":"Add a product","ru.add.shows":"Add a trade show","ru.add.holidays":"Add a holiday",
+  "wa.title":"Warnings and broadcasts","wa.tabsLabel":"Which kind to show","wa.tab.rules":"Warning rules","wa.tab.cast":"Broadcasts","wa.write":"New broadcast","wa.cast":"Broadcast",
+  "wa.col.case":"When","wa.col.to":"Who is told","wa.col.chan":"Where","wa.col.on":"On","wa.col.text":"Message","wa.col.sent":"Sent","wa.col.read":"Read",
+  "wa.to.self":"The seller","wa.to.manager":"Their manager","wa.chan.home":"Home","wa.chan.mail":"Email","wa.chan.wecom":"WeCom",
+  "wa.n.enquiry":"Enquiry not answered in time","wa.d.enquiry":"An enquiry has gone past the timing of To-do › Enquiries to answer.",
+  "wa.n.email":"Customer email not answered in time","wa.d.email":"A customer email has gone past the timing of To-do › Everyday emails to answer.",
+  "wa.n.quote":"No follow-up after a quote","wa.d.quote":"A quote has gone past the timing of To-do › Quote follow-ups without a follow-up.",
+  "wa.n.develop":"Outreach emails short of the number","wa.d.develop":"Still short of the To-do › New customer outreach number at 18:00.",
+  "wa.n.key":"Key account not contacted in time","wa.d.key":"A key account has gone past the cycle of To-do › Key accounts.",
+  "wa.n.silent":"Customer not contacted for two months","wa.d.silent":"A customer has gone past the timing of To-do › Customers gone quiet.",
+  "wa.n.report":"Report not sent","wa.d.report":"A weekly or monthly report is past its due time.",
+  "wa.n.target":"Behind target","wa.d.target":"Revenue won is more than 20% below the prorated target.",
+  "wa.ruleLabel":"Turn on {name}","wa.off":"Off",
+  "wa.err.rule":"A rule that is on needs someone to tell and somewhere to appear.",
+  "wa.level":"Level","wa.level.notice":"Notice","wa.level.warn":"Warning",
+  "wa.everyone":"All sellers","wa.people":"{n} people","wa.read":"{read} / {n}","wa.openCast":"Open this broadcast",
+  "wa.newTitle":"New broadcast","wa.toLabel":"To","wa.some":"Selected people","wa.textLabel":"Message","wa.textPlaceholder":"Write to the team","wa.chanLabel":"Appears on","wa.relLabel":"Related to-do","wa.relNone":"None",
+  "wa.err.text":"Write the message first.","wa.err.people":"Pick at least one person.","wa.err.chan":"Pick at least one place for it to appear.",
+  "wa.send":"Send","wa.sentToast":"Sent to {n} people.","wa.seeTodo":"Open {name}","wa.gotIt":"Got it",
+  "rp.title":"Reports","rp.tabsLabel":"Kind of report","rp.tab.weekly":"Weekly","rp.tab.monthly":"Monthly",
+  "rp.col.status":"Status","rp.col.won":"Revenue won","rp.col.sentAt":"Sent",
+  "rp.st.done":"Sent","rp.st.missing":"Not sent","rp.st.waiting":"Due",
+  "rp.byToday":"by 17:00 today","rp.byDate":"by {date}","rp.late":"past its due time",
+  "rp.summary":"{done} in, {left} still {due}.","rp.allIn":"All {done} are in.","rp.dueLeft.today":"to send by 17:00 today","rp.dueLeft.soon":"to send by {date}","rp.dueLeft.late":"not sent",
+  "rp.openReport":"Read {name}'s {report}","rp.reportName.weekly":"weekly report","rp.reportName.monthly":"monthly report","rp.kind.weekly":"Weekly report","rp.kind.monthly":"Monthly report",
+  "rp.h.summary.weekly":"This week","rp.h.summary.monthly":"This month","rp.h.plan.weekly":"Next week","rp.h.plan.monthly":"Next month",
+  "rp.summaryT.weekly":"Won {won} this week, {n} new customers, {m} customer contacts.","rp.summaryT.monthly":"Won {won} this month, {n} new customers, {m} customer contacts.",
+  "rp.planGeneric.weekly":"Follow up the customers quoted this week.","rp.planGeneric.monthly":"Follow up the customers quoted this month.",
+  "rp.comment":"Manager's comment","rp.noComment":"No comment yet.","rp.writeComment":"Add a comment","rp.commentPlaceholder":"Write to {name}","rp.saveComment":"Save comment","rp.commentToast":"Comment saved.",
+  "rp.notIn":"{name}'s {report} has not come in.",
+  "rp.urge":"Ask for it","rp.urgeText.waiting":"{name}, your {report} is not in yet. Please send it {due}.","rp.urgeText.missing":"{name}, your {report} is not in yet. Please send it today.","rp.urgedToast":"{name} has been asked to send their {report}.",
 }
 };
 
@@ -830,7 +1107,11 @@ function icon(name, size) {
     clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
     fileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
     chartColumn: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
-    bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>'
+    bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+    bellRing: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    listChecks: '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>'
   };
   return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || "") + "</svg>";
 }
@@ -865,15 +1146,13 @@ var PERIODS = ["month", "quarter", "year"];
 var IDX = { month: 0, quarter: 1, year: 2 };
 /* How much of each period is gone at the sample "now". */
 var GONE = { month: 67, quarter: 55, year: 89 };
-/* The five other targets and the forecast, by period. `own` is the signed-in seller's,
-   `team` the team total; onPace counts sellers at or ahead of their prorated target. */
+/* The forecast, by period. `own` is the signed-in seller's, `team` the team total. Every other
+   figure of the goal block is worked out from SELLERS and KPI (see Management below), so Home and
+   the management pages cannot disagree. */
 var FIGS = {
-  month:   { own:  { forecast: 589000,   deals: [14, 20],   customers: [5, 8],    pipeline: [1240000, 1500000],    winRate: [31, 35], touches: [86, 120],    onPace: null },
-             team: { forecast: 4201000,  deals: [78, 120],  customers: [27, 40],  pipeline: [4120000, 4800000],   winRate: [30, 35], touches: [391, 540],   onPace: [3, 8] } },
-  quarter: { own:  { forecast: 1712000,  deals: [41, 60],   customers: [16, 24],  pipeline: [3520000, 4500000],   winRate: [33, 35], touches: [238, 360],   onPace: null },
-             team: { forecast: 12774000, deals: [221, 360], customers: [84, 120], pipeline: [11630000, 14400000], winRate: [31, 35], touches: [1074, 1620], onPace: [3, 8] } },
-  year:    { own:  { forecast: 6254000,  deals: [198, 240], customers: [74, 96],  pipeline: [13860000, 18000000], winRate: [34, 35], touches: [942, 1440],  onPace: null },
-             team: { forecast: 47521000, deals: [812, 1440],customers: [301, 480], pipeline: [43120000, 57600000],winRate: [32, 35], touches: [4182, 6480], onPace: [4, 8] } }
+  month:   { own: { forecast: 589000 },   team: { forecast: 4201000 } },
+  quarter: { own: { forecast: 1712000 },  team: { forecast: 12774000 } },
+  year:    { own: { forecast: 6254000 },  team: { forecast: 47521000 } }
 };
 
 /* ── To-do modules ──
@@ -961,7 +1240,6 @@ function leadRow(p, i, sent) {
 }
 /* The daily development-email requirement, per role: only new reps have one, and only their Home
    shows the module. How many are sent today follows from the list: the day's number less what is left. */
-var QUOTA = { rep: { day: 50 } };
 var REPLY_COLS = ["c.customer", "c.subject", "c.type", "c.due"], REPORT_COLS = ["c.report", "c.period", "c.to", "c.due"];
 function reportFacts(r) { return [["w.period", text(r.b)], ["w.to", thirdText(this, r)]]; }
 var QUEUES = [
@@ -1121,6 +1399,773 @@ function series(id, range) {
   return out;
 }
 
+/* ── Management ──
+   The pages for managers and owners: the team overview, sales targets, the rules behind the
+   to-do modules, warning rules with broadcasts, the team's reports. An owner (owner or admin)
+   sets targets, rules, lists and warning rules. A manager sends broadcasts and reads the rest,
+   with their own target row to look at. An edit waits in `state.draft` until 保存更改. */
+var KPIS = ["revenue_won", "deals_won", "new_customers", "pipeline_added", "win_rate", "customer_touches"];
+/* Each seller's quarter targets for five of the six (revenue is SELLERS.target[1]) and what they
+   achieved: deals, pipeline, win rate and touches as [month, quarter, year]. The eight rows add up
+   to Home's team figures and the rep's row is her own. `openDeals` is what is neither won nor lost. */
+var KPI = {
+  chen:  { target: { deals_won: 48, new_customers: 16, pipeline_added: 1600000, win_rate: 35, customer_touches: 190 }, deals: [15, 45, 150], pipeline: [720000, 2050000, 7460000], winRate: [34, 35, 36], touches: [72, 198, 780], openDeals: 12 },
+  wang:  { target: { deals_won: 46, new_customers: 15, pipeline_added: 1550000, win_rate: 35, customer_touches: 185 }, deals: [14, 42, 139], pipeline: [640000, 1810000, 6530000], winRate: [33, 34, 35], touches: [62, 172, 668], openDeals: 9 },
+  lin:   { target: { deals_won: 60, new_customers: 24, pipeline_added: 4500000, win_rate: 35, customer_touches: 360 }, deals: [14, 41, 198], pipeline: [1240000, 3520000, 13860000], winRate: [31, 33, 34], touches: [86, 238, 942], openDeals: 8 },
+  li:    { target: { deals_won: 44, new_customers: 14, pipeline_added: 1450000, win_rate: 35, customer_touches: 180 }, deals: [12, 35, 108], pipeline: [520000, 1460000, 5230000], winRate: [30, 30, 32], touches: [54, 150, 570], openDeals: 7 },
+  zhang: { target: { deals_won: 42, new_customers: 14, pipeline_added: 1400000, win_rate: 35, customer_touches: 180 }, deals: [10, 30, 90], pipeline: [420000, 1180000, 4260000], winRate: [28, 28, 30], touches: [48, 132, 496], openDeals: 5 },
+  zhao:  { target: { deals_won: 42, new_customers: 13, pipeline_added: 1400000, win_rate: 35, customer_touches: 180 }, deals: [8, 17, 70], pipeline: [340000, 940000, 3370000], winRate: [26, 26, 27], touches: [40, 108, 402], openDeals: 4 },
+  sun:   { target: { deals_won: 40, new_customers: 13, pipeline_added: 1350000, win_rate: 35, customer_touches: 175 }, deals: [5, 11, 57], pipeline: [240000, 670000, 2410000], winRate: [22, 22, 23], touches: [29, 76, 324], openDeals: 3 },
+  zhou:  { target: { deals_won: 38, new_customers: 11, pipeline_added: 1150000, win_rate: 35, customer_touches: 170 }, deals: [0, 0, 0], pipeline: [0, 0, 0], winRate: [0, 0, 0], touches: [0, 0, 0], openDeals: 0 }
+};
+function kpiActual(s, kpi, i) {
+  var k = KPI[s.id];
+  return kpi === "revenue_won" ? s.won[i] : kpi === "deals_won" ? k.deals[i] : kpi === "new_customers" ? s.newCustomers[i] : kpi === "pipeline_added" ? k.pipeline[i] : kpi === "win_rate" ? k.winRate[i] : k.touches[i];
+}
+function qTarget(s, kpi) { return kpi === "revenue_won" ? s.target[1] : KPI[s.id].target[kpi]; }
+/* The target for a period: the quarter's, a third of it or four of them (a win rate is the same in every period). None set is null. */
+function kpiTarget(s, kpi, i) {
+  var q = qTarget(s, kpi);
+  if (q === null || q === undefined) return null;
+  return i === 1 || kpi === "win_rate" ? q : i === 0 ? q / 3 : q * 4;
+}
+function teamActual(kpi, i) {
+  var sum = 0, n = 0;
+  SELLERS.forEach(function (s) {
+    var a = kpiActual(s, kpi, i);
+    if (kpi === "win_rate") { sum += a * kpiActual(s, "deals_won", i); n += kpiActual(s, "deals_won", i); } else sum += a;
+  });
+  return kpi === "win_rate" ? (n ? Math.round(sum / n) : 0) : sum;
+}
+function teamTarget(kpi, i) {
+  var sum = 0, n = 0;
+  SELLERS.forEach(function (s) { var t = kpiTarget(s, kpi, i); if (t !== null) { sum += t; n += 1; } });
+  return n ? (kpi === "win_rate" ? Math.round(sum / n) : sum) : null;
+}
+function kpiWord(kpi, v) { return kpi === "revenue_won" || kpi === "pipeline_added" ? money(Math.round(v)) : kpi === "win_rate" ? Math.round(v) + "%" : String(Math.round(v)); }
+/* Quarters on the targets page: [name, date range], each a [zh, en] pair. The first is the current
+   one, whose targets are the ones Home shows. */
+var QUARTERS = [
+  { name: ["2026 年第四季度", "Q4 2026"], range: ["10 月 1 日 – 12 月 31 日", "1 Oct – 31 Dec"] },
+  { name: ["2027 年第一季度", "Q1 2027"], range: ["1 月 1 日 – 3 月 31 日", "1 Jan – 31 Mar"] }
+];
+/* Targets saved for the quarters after the current one: GOALS[q][seller][kpi]. */
+var GOALS = [null, {}];
+function goalSaved(qi, s, kpi) {
+  if (qi === 0) return qTarget(s, kpi) || null;
+  var g = GOALS[qi][s.id];
+  return g && g[kpi] !== undefined && g[kpi] !== null ? g[kpi] : null;
+}
+function setGoal(qi, s, kpi, v) {
+  var n = Number(v);
+  if (qi === 0) {
+    if (kpi === "revenue_won") s.target = [n / 3, n, n * 4];
+    else KPI[s.id].target[kpi] = n;
+  } else {
+    GOALS[qi][s.id] = GOALS[qi][s.id] || {};
+    GOALS[qi][s.id][kpi] = n;
+  }
+}
+/* The win chance of each stage (services/web/app/i18n `salesTargets.stages`). */
+var STAGES = ["inquiry", "needs", "quoted", "negotiation", "sampleSent", "eval"];
+var STAGE_WIN = { inquiry: 10, needs: 25, quoted: 45, negotiation: 65, sampleSent: 75, eval: 85 };
+
+function isOwner() { return state.role === "owner"; }
+function openManage(page) {
+  state.view = "manage";
+  state.mPage = page;
+  state.mwin = null;
+  state.draft = {};
+  state.addRows = {};
+  state.removed = {};
+  state.invalid = [];
+  state.invalidMsg = "";
+  state.bc = null;
+  state.focusSel = "#page-title";
+}
+function mHead(titleKey, descKey) {
+  return '<header class="page-head"><nav class="crumbs" aria-label="' + esc(T("p.crumbs")) + '"><h1 id="page-title" tabindex="-1">' + esc(T(titleKey)) + "</h1></nav>" + (descKey ? '<p class="page-desc">' + esc(T(descKey)) + "</p>" : "") + "</header>";
+}
+/* A page's tab line: tabs with their counts on the left, the page's tools on the right. */
+function mTabline(labelKey, tabs, tools) {
+  return '<div class="tabline"><div class="tablist" role="tablist" aria-label="' + esc(T(labelKey)) + '">' + tabs.map(function (t) {
+    return '<button type="button" class="tab" role="tab" data-act="m-tab" data-id="' + t[0] + '" aria-selected="' + String(t[1]) + '" aria-controls="m-panel">' + esc(T(t[2])) + (t[3] === undefined ? "" : '<span class="n">' + t[3] + "</span>") + "</button>";
+  }).join("") + '</div><div class="tabline-end">' + (tools || "") + "</div></div>";
+}
+/* ‹ the period › : one step back or forward through the quarters, the weeks or the months. */
+function stepper(kind, label) {
+  /* Quarters run forward from the current one. Reports run back from the current period, so there ‹ is
+     the older week or month, and › has nowhere to go on the current one. */
+  var quarter = kind === "quarter", at = quarter ? state.gQ : state.repIdx, last = quarter ? QUARTERS.length - 1 : REPORTS.weekly.length - 1;
+  var back = quarter ? -1 : 1, noBack = quarter ? at <= 0 : at >= last, noFwd = quarter ? at >= last : at <= 0;
+  return '<div class="stepper" role="group" aria-label="' + esc(T("m." + kind)) + '"><button type="button" class="icon-btn" data-act="m-step" data-id="' + kind + '" data-dir="' + back + '" aria-label="' + esc(T("m.prev")) + '"' + (noBack ? " disabled" : "") + ">" + icon("chevronLeft", 16) + "</button><span>" + esc(label) + '</span><button type="button" class="icon-btn" data-act="m-step" data-id="' + kind + '" data-dir="' + -back + '" aria-label="' + esc(T("m.next")) + '"' + (noFwd ? " disabled" : "") + ">" + icon("chevronRight", 16) + "</button></div>";
+}
+/* Drafts. `fval` is what a field shows now (its draft, or the saved value) and remembers the saved
+   one, so `pendingFields` can tell which fields were changed. */
+var SAVED = {};
+function fval(field, saved) {
+  SAVED[field] = saved === null || saved === undefined ? "" : String(saved);
+  return state.draft.hasOwnProperty(field) ? state.draft[field] : SAVED[field];
+}
+function isOn(field, saved) { return fval(field, saved ? "1" : "0") === "1"; }
+function chip(field, label, on) {
+  return '<button type="button" class="chip' + (on ? " is-on" : "") + '" data-act="m-chip" data-field="' + field + '" aria-pressed="' + String(on) + '">' + esc(label) + "</button>";
+}
+function switchEl(field, label, on) {
+  return '<button type="button" class="switch' + (on ? " is-on" : "") + '" role="switch" data-act="m-chip" data-field="' + field + '" aria-checked="' + String(on) + '" aria-label="' + esc(label) + '"><span class="knob"></span></button>';
+}
+function invalid(field) { return state.invalid.indexOf(field) >= 0 ? ' aria-invalid="true"' : ""; }
+function cellInput(field, value, label, cls) {
+  return '<input class="cell' + (cls ? " " + cls : "") + '" type="text" inputmode="numeric" data-field="' + field + '" value="' + esc(value) + '" placeholder="' + esc(T("go.grid.notSet")) + '" aria-label="' + esc(label) + '"' + invalid(field) + ">";
+}
+function dateInput(field, value, label) {
+  return '<input class="cell is-date" type="date" data-field="' + field + '" value="' + esc(value) + '" aria-label="' + esc(label) + '"' + invalid(field) + ">";
+}
+function pendingFields() {
+  var out = [];
+  /* The fields of a row being added belong to that row, which is counted once on its own. */
+  for (var f in state.draft) if (f.indexOf("bc|") !== 0 && f.indexOf("add|") !== 0 && state.draft[f] !== SAVED[f]) out.push(f);
+  return out;
+}
+function pendingCount() {
+  var n = pendingFields().length, k, r;
+  for (k in state.addRows) n += state.addRows[k].length;
+  for (r in state.removed) if (state.removed[r]) n += 1;
+  return n;
+}
+function saveBarHtml() {
+  if (!isOwner() || state.view !== "manage" || state.mwin) return "";
+  var n = pendingCount();
+  if (!n) return "";
+  var bad = state.invalid.length;
+  return '<div class="savebar" id="savebar"><p role="' + (bad ? "alert" : "status") + '">' + esc(bad ? state.invalidMsg + " (" + bad + ")" : T("m.pending", { n: n })) + '</p><button type="button" class="btn btn-quiet" data-act="m-discard">' + esc(T("m.discard")) + '</button><button type="button" class="btn btn-primary" data-act="m-save">' + esc(T("go.save")) + "</button></div>";
+}
+/* The save bar sits over the foot of the stage, outside the app frame (which clips its children). */
+function mountSavebar() {
+  var bar = document.getElementById("savebar"), html = saveBarHtml();
+  /* Updated in place. Rebuilding the bar while 保存更改 is being pressed would take the button away
+     between the press and the release, and the click would be lost. */
+  if (bar) {
+    if (!html) bar.parentNode.removeChild(bar);
+    else {
+      var line = bar.querySelector("p"), fresh = document.createElement("div");
+      fresh.innerHTML = html;
+      line.setAttribute("role", fresh.querySelector("p").getAttribute("role"));
+      line.textContent = fresh.querySelector("p").textContent;
+    }
+  } else if (html) document.querySelector(".proto-layout").insertAdjacentHTML("afterend", html);
+  var page = document.querySelector("#main .page");
+  if (page) page.classList.toggle("has-bar", Boolean(html));
+  bar = document.getElementById("savebar");
+  var tst = document.querySelector(".toast");
+  if (tst) tst.style.bottom = bar ? bar.offsetHeight + 28 + "px" : "";
+}
+function setField(field, value) {
+  state.draft[field] = value;
+  var at = state.invalid.indexOf(field);
+  if (at >= 0 && !fieldError(field)) {
+    state.invalid.splice(at, 1);
+    state.invalidMsg = state.invalid.length ? fieldError(state.invalid[0]) : "";
+    var el = document.querySelector('[data-field="' + field + '"]');
+    if (el) el.removeAttribute("aria-invalid");
+  }
+  mountSavebar();
+}
+function fieldError(field) {
+  var p = field.split("|"), v = state.draft.hasOwnProperty(field) ? state.draft[field] : SAVED[field];
+  if (p[0] === "goal") {
+    if (v === "") return SAVED[field] ? T("go.cannotClear") : "";
+    if (!/^\d+$/.test(v) || Number(v) < 1 || Number(v) > 1e12) return p[3] === "win_rate" ? T("go.rateRange") : T("go.wholeNumber");
+    if (p[3] === "win_rate" && Number(v) > 100) return T("go.rateRange");
+    return "";
+  }
+  if (p[0] === "stage") return v === "" || (/^\d+$/.test(v) && Number(v) <= 100) ? "" : T("go.stageInvalid");
+  if (p[0] === "rule") return /^\d+$/.test(v) && Number(v) >= 1 ? "" : T("go.wholeNumber");
+  if (p[0] === "until" || p[0] === "date" || (p[0] === "add" && p[3] === "until") || (p[0] === "add" && p[3] === "date")) return /^\d{4}-\d{2}-\d{2}$/.test(v) ? "" : T("m.err.date");
+  if (p[0] === "add") return String(v).trim() ? "" : T("m.err.required");
+  return "";
+}
+function saveDrafts() {
+  var bad = [], first = "";
+  function note(field) { var e = fieldError(field); if (e) { bad.push(field); if (!first) first = e; } }
+  pendingFields().forEach(note);
+  for (var list in state.addRows) state.addRows[list].forEach(function (row, n) { LISTS[list].need.forEach(function (f) { note("add|" + list + "|" + n + "|" + f); }); });
+  /* A warning rule that is on must still tell someone, somewhere. */
+  WARNS.forEach(function (w) {
+    var base = "warn|" + w.id + "|";
+    if (!isOn(base + "on", w.on)) return;
+    var someone = TO_KEYS.some(function (k) { return isOn(base + "to|" + k, w.to[k]); }), somewhere = CHAN_KEYS.some(function (k) { return isOn(base + "chan|" + k, w.chan[k]); });
+    if (!someone || !somewhere) {
+      bad.push(base + (!someone ? "to|" + TO_KEYS[0] : "chan|" + CHAN_KEYS[0]));
+      if (!first) first = T("wa.err.rule");
+    }
+  });
+  if (bad.length) {
+    state.invalid = bad;
+    state.invalidMsg = first;
+    state.toast = null;
+    state.focusSel = ['[data-field="' + bad[0] + '"]', '[data-act="m-chip"][data-field="' + bad[0] + '"]', '[data-act="m-save"]'];
+    return;
+  }
+  var fields = pendingFields(), n = fields.length + pendingCount() - fields.length;
+  applyDrafts();
+  toastMsg(T("go.savedNote") + (n > 1 ? " (" + n + ")" : ""));
+  state.focusSel = fields.length ? '[data-field="' + fields[0] + '"]' : "#page-title";
+}
+function applyDrafts() {
+  pendingFields().forEach(function (f) {
+    var p = f.split("|"), v = state.draft[f];
+    if (p[0] === "goal") setGoal(Number(p[1]), sellerById(p[2]), p[3], v);
+    else if (p[0] === "stage") STAGE_WIN[p[1]] = v === "" ? null : Number(v);
+    else if (p[0] === "rule") ruleById(p[1]).value = Number(v);
+    else if (p[0] === "rulepick") ruleById(p[1]).pick = v;
+    else if (p[0] === "until") repById(p[1]).until = v;
+    else if (p[0] === "date") holidayById(p[1]).date = v;
+    else if (p[0] === "warn") { var w = warnById(p[1]); if (p[2] === "on") w.on = v === "1"; else w[p[2]][p[3]] = v === "1"; }
+  });
+  for (var list in state.addRows) state.addRows[list].forEach(function (row, n) { LISTS[list].rows.push(madeRow(list, n, "n" + (CAST_SEQ += 1))); });
+  for (var r in state.removed) if (state.removed[r]) {
+    var p = r.split("|"), rows = LISTS[p[0]].rows, ri;
+    /* Taken out of the list itself, so that everything that reads the list (who counts as a new rep, the holidays) sees it. */
+    for (ri = rows.length - 1; ri >= 0; ri -= 1) if (rows[ri].id === p[1]) rows.splice(ri, 1);
+  }
+  state.draft = {};
+  state.addRows = {};
+  state.removed = {};
+  state.invalid = [];
+  state.invalidMsg = "";
+}
+function discardDrafts() {
+  state.draft = {};
+  state.addRows = {};
+  state.removed = {};
+  state.invalid = [];
+  state.invalidMsg = "";
+  state.focusSel = "#page-title";
+}
+function managePage() {
+  return state.mPage === "overview" ? overviewPage() : state.mPage === "goals" ? goalsPage() : state.mPage === "rules" ? rulesPage() : state.mPage === "warns" ? warnsPage() : reportsPage();
+}
+
+/* Team overview: one row per seller, with the health label and the one thing to do next. */
+var HEALTH_RANK = { risk: 1, watch: 2, good: 3, none: 4 };
+/* Health as the product's Team overview labels it: overdue follow-ups plus quiet customers,
+   0 / 1–2 / 3+, and no open deal of the seller's own. */
+function healthOf(s) {
+  var load = (OPS[s.id].flags.overdue || 0) + (OPS[s.id].flags.quiet || 0);
+  return KPI[s.id].openDeals === 0 ? "none" : load === 0 ? "good" : load <= 2 ? "watch" : "risk";
+}
+/* Two days or more without an operation is who a nudge is for. */
+function nudgeable(o) { return lastRank(o) <= 2; }
+function overviewRows() {
+  var i = IDX[state.period], div = [3, 1, 4][i], list = [];
+  SELLERS.forEach(function (s) {
+    var o = OPS[s.id], target = s.target[i], won = s.won[i];
+    list.push({ s: s, o: o, watch: watchList(o), health: healthOf(s), won: won, target: target, share: pct(won, target), pace: won - Math.round(target * GONE[state.period] / 100), fresh: s.newCustomers[i], freshTarget: KPI[s.id].target.new_customers ? Math.round(KPI[s.id].target.new_customers / div) : 0 });
+  });
+  var key = state.ovSort.key, dir = state.ovSort.dir;
+  var value = function (r) { return key === "a" ? sellerName(r.s) : key === "b" ? HEALTH_RANK[r.health] : key === "c" ? r.won : key === "d" ? r.fresh : r.watch.n; };
+  /* Names sort as they read: pinyin in Chinese, A to Z in English. */
+  var cmp = function (va, vb) { return key === "a" ? String(va).localeCompare(String(vb), state.locale === "zh" ? "zh-Hans" : "en") : va < vb ? -1 : va > vb ? 1 : 0; };
+  return list.sort(function (a, b) { return cmp(value(a), value(b)) * dir || b.won - a.won || (HEALTH_RANK[a.health] - HEALTH_RANK[b.health]); });
+}
+function overviewPage() {
+  var all = overviewRows(), tab = state.ovTab;
+  var keep = function (r) { return tab === "attention" ? r.watch.n > 0 : tab !== "behind" || (r.target > 0 && r.pace < 0); };
+  var rows = all.filter(keep);
+  var top = all.filter(function (r) { return r.watch.n > 0; }).sort(function (a, b) { return b.watch.n - a.watch.n; }).slice(0, 3).map(function (r) { return sellerName(r.s); });
+  function th(col, key) {
+    var sorted = state.ovSort.key === col;
+    return '<th scope="col"' + (sorted ? ' aria-sort="' + (state.ovSort.dir === 1 ? "ascending" : "descending") + '"' : "") + '><button type="button" data-act="m-sort" data-id="' + col + '">' + esc(T(key)) + icon(sorted ? (state.ovSort.dir === 1 ? "arrowUp" : "arrowDown") : "sort", 12) + "</button></th>";
+  }
+  var h = '<div class="page">' + mHead("ov.title") + mTabline("ov.tabsLabel", [["all", tab === "all", "ov.tab.all", all.length], ["attention", tab === "attention", "ov.tab.attention", all.filter(function (r) { return r.watch.n > 0; }).length], ["behind", tab === "behind", "ov.tab.behind", all.filter(function (r) { return r.target > 0 && r.pace < 0; }).length]], segc("period", PERIODS, state.period, "h.period"));
+  h += '<p class="sentence m-note"><span>' + esc(T("ov.help." + state.period, { names: top.join(state.locale === "zh" ? "、" : ", ") })) + '</span><span class="is-muted">' + esc(T("ov.helpSource")) + "</span></p>";
+  if (!rows.length) return h + '<div id="m-panel" role="tabpanel"><div class="empty"><p>' + esc(T("ov.empty")) + '</p><button type="button" class="btn-word" data-act="m-tab" data-id="all">' + esc(T("ov.showAll")) + "</button></div></div></div>";
+  h += '<div id="m-panel" role="tabpanel"><table class="table mg"><thead><tr>' + th("a", "a.col.person") + th("b", "ov.col.health") + th("c", "kpi.revenue_won") + th("d", "kpi.new_customers") + th("e", "a.col.watch") + '<th scope="col"><span class="sr-only">' + esc(T("m.action")) + "</span></th></tr></thead><tbody>";
+  rows.forEach(function (r) {
+    var name = sellerName(r.s), you = r.s.id === me().id;
+    h += "<tr" + (you ? ' class="is-you"' : "") + "><td data-col=\"a\"><button type=\"button\" class=\"row-open\" data-act=\"m-person\" data-id=\"" + r.s.id + '" aria-label="' + esc(T("ov.openPerson", { name: name })) + '">' + esc(name) + (you ? '<span class="you">' + esc(T("rank.you")) + "</span>" : "") + '</button><span class="sub">' + esc(T("roleWord." + r.s.role)) + " · " + esc(lastWord(r.o)) + "</span></td>" +
+      '<td data-col="b"><span class="lbl">' + esc(T("ov.col.health")) + '</span><span class="tag is-' + r.health + '">' + esc(T("ov.health." + r.health)) + "</span></td>" +
+      '<td data-col="c"><span class="lbl">' + esc(T("kpi.revenue_won")) + '</span><span class="num">' + esc(money(r.won)) + "</span>" + (r.target > 0 ? '<span class="sub">' + esc(T("g.ofTarget", { share: r.share })) + "</span>" : "") + "</td>" +
+      '<td data-col="d"><span class="lbl">' + esc(T("kpi.new_customers")) + '</span><span class="num">' + r.fresh + (r.freshTarget ? ' <span class="of">/ ' + r.freshTarget + "</span>" : "") + "</span></td>" +
+      '<td data-col="e"><span class="lbl">' + esc(T("a.col.watch")) + "</span>" + r.watch.html + "</td>";
+    h += '<td class="act-col">';
+    /* One action a row: the owner goes to the records, a manager nudges whoever has gone quiet. */
+    if (isOwner()) h += '<button type="button" class="btn-word" data-act="m-records" data-id="' + r.s.id + '">' + esc(T("ov.records")) + "</button>";
+    else if (state.nudged[r.s.id]) h += '<span class="sentence is-muted">' + esc(T("ov.taskCreated")) + "</span>";
+    else if (nudgeable(r.o)) h += '<button type="button" class="btn-word" data-act="m-nudge" data-id="' + r.s.id + '">' + esc(T("ov.nudge")) + "</button>";
+    h += "</td></tr>";
+  });
+  return h + "</tbody></table></div></div>";
+}
+
+/* Sales targets: every seller against the six KPIs for one quarter, then the stage win chance. */
+function goalWord(kpi, n) { return kpiWord(kpi, Math.round(n)); }
+function goalRow(s, qi, edit) {
+  var h = '<tr class="is-static' + (s.id === me().id ? " is-you" : "") + '"><th scope="row"><span class="name">' + esc(sellerName(s)) + (s.id === me().id ? '<span class="you">' + esc(T("rank.you")) + "</span>" : "") + '</span><span class="sub">' + esc(T("roleWord." + s.role)) + "</span></th>";
+  KPIS.forEach(function (k) {
+    var saved = goalSaved(qi, s, k), field = "goal|" + qi + "|" + s.id + "|" + k;
+    if (edit) h += '<td class="r">' + cellInput(field, fval(field, saved === null ? "" : saved), T("go.cellLabel", { name: sellerName(s), kpi: T("go.k." + k) })) + "</td>";
+    else h += '<td class="r">' + (saved === null ? '<span class="is-muted">' + esc(T("go.grid.notSet")) + "</span>" : esc(goalWord(k, saved))) + "</td>";
+  });
+  return h + "</tr>";
+}
+function goalsPage() {
+  var qi = state.gQ, edit = isOwner(), people = edit ? SELLERS : SELLERS.filter(function (s) { return s.id === me().id; });
+  var h = '<div class="page">' + mHead("go.title", edit ? "go.intro" : "go.introOthers");
+  h += '<div class="head">' + stepper("quarter", L(QUARTERS[qi].name)) + '<span class="sentence is-muted">' + esc(T("go.quarterMeta", { range: L(QUARTERS[qi].range) })) + "</span></div>";
+  h += '<div class="scroll-x" role="region" aria-label="' + esc(T("go.gridLabel")) + '" tabindex="0"><table class="table grid"><thead><tr><th scope="col">' + esc(T("go.grid.seller")) + "</th>";
+  KPIS.forEach(function (k) { h += '<th scope="col" class="r">' + esc(T("go.k." + k)) + "</th>"; });
+  h += "</tr></thead><tbody>";
+  people.forEach(function (s) { h += goalRow(s, qi, edit); });
+  if (edit) {
+    h += '<tr class="is-static is-total"><th scope="row">' + esc(T("go.grid.teamTotal")) + "</th>";
+    KPIS.forEach(function (k) {
+      var set = SELLERS.map(function (s) { return goalSaved(qi, s, k); }).filter(function (v) { return v !== null; });
+      h += '<td class="r">' + (set.length ? esc(k === "win_rate" ? T("go.grid.avgRate", { value: Math.round(set.reduce(function (a, b) { return a + b; }, 0) / set.length) }) : goalWord(k, set.reduce(function (a, b) { return a + b; }, 0))) : "—") + "</td>";
+    });
+    h += "</tr>";
+  }
+  h += "</tbody></table></div>";
+  h += '<section class="block"><h2>' + esc(T("go.stages.heading")) + '</h2><p class="sentence is-muted">' + esc(T("go.stages.description")) + '</p><table class="table stages"><tbody>';
+  STAGES.forEach(function (k) {
+    var field = "stage|" + k, v = fval(field, STAGE_WIN[k] === null ? "" : STAGE_WIN[k]);
+    h += '<tr class="is-static"><th scope="row">' + esc(T("stage." + k)) + "</th><td>" + (edit ? cellInput(field, v, T("go.stageLabel", { stage: T("stage." + k) })) + '<span class="unit">%</span>' : esc(v) + "%") + "</td></tr>";
+  });
+  return h + "</tbody></table></section></div>";
+}
+
+/* ── To-do rules ──
+   The rule behind each of the twelve modules, with the editable number (or choice) in its
+   sentence, and the lists the rules name: who counts as a new sales rep, the key accounts, the
+   featured products, the trade shows, the holidays. */
+var RULES = [
+  { q: "enquiry", value: 12 }, { q: "quote", value: 1 }, { q: "sample", value: 1 }, { q: "develop", value: 50 },
+  { q: "email", value: 12 }, { q: "key", value: 2 }, { q: "push", value: 1 }, { q: "holiday", value: 1 },
+  { q: "show", value: 4 }, { q: "silent", value: 2 }, { q: "weekly", pick: "fri" }, { q: "monthly", pick: "last" }
+];
+var RULE_UNIT = { enquiry: "hours", quote: "days", sample: "weeks", develop: "mails", email: "hours", key: "weeks", push: "weeks", holiday: "weeks", show: "weeks", silent: "months" };
+var PICKS = { weekly: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], monthly: ["d1", "d15", "last"] };
+function ruleById(q) { for (var i = 0; i < RULES.length; i += 1) if (RULES[i].q === q) return RULES[i]; return RULES[0]; }
+var GERMANY = ["德国", "Germany"], NETHERLANDS = ["荷兰", "Netherlands"], FINLAND = ["芬兰", "Finland"], POLAND = ["波兰", "Poland"], NORWAY = ["挪威", "Norway"], SWEDEN = ["瑞典", "Sweden"], ITALY = ["意大利", "Italy"];
+var COUNTRIES = [GERMANY, FINLAND, NETHERLANDS, POLAND, NORWAY, SWEDEN, ITALY, JAPAN, USA, ["新加坡", "Singapore"]];
+var NEW_REPS = [{ id: "lin", until: "2027-01-31" }, { id: "zhou", until: "2027-02-28" }];
+var KEY_ACCOUNTS = [
+  { id: "ka1", company: "Delta Retail Group", owner: "lin", country: GERMANY, last: 19 },
+  { id: "ka2", company: "Pohjola Valo Oy", owner: "lin", country: FINLAND, last: 16 },
+  { id: "ka3", company: "Huis & Tuin BV", owner: "lin", country: NETHERLANDS, last: 15 },
+  { id: "ka4", company: "Aurora Distribution", owner: "lin", country: POLAND, last: 14 },
+  { id: "ka5", company: "Lumenhaus GmbH", owner: "lin", country: GERMANY, last: 1 },
+  { id: "ka6", company: "Bygmax AS", owner: "chen", country: NORWAY, last: 3 },
+  { id: "ka7", company: "Meridian Retail Inc.", owner: "chen", country: USA, last: 6 },
+  { id: "ka8", company: "Casa Verde SRL", owner: "wang", country: ITALY, last: 9 },
+  { id: "ka9", company: "Kessler Home B.V.", owner: "li", country: NETHERLANDS, last: 2 },
+  { id: "ka10", company: "Falkenberg Bygg AS", owner: "zhang", country: SWEDEN, last: 5 }
+];
+var PRODUCTS = [{ id: "pr1", name: NL60 }, { id: "pr2", name: SL12 }, { id: "pr3", name: DL18 }];
+var SHOWS = [{ id: "sh1", name: NORDIC_SHOW.name, city: NORDIC_SHOW.city, dates: NORDIC_SHOW.dates }, { id: "sh2", name: ASIA_SHOW.name, city: ASIA_SHOW.city, dates: ASIA_SHOW.dates }];
+var HOLIDAYS = [
+  { id: "hd1", country: JAPAN, name: LABOUR_DAY, date: "2026-11-23" },
+  { id: "hd2", country: USA, name: THANKSGIVING, date: "2026-11-26" },
+  { id: "hd3", country: GERMANY, name: ["圣诞节", "Christmas"], date: "2026-12-25" },
+  { id: "hd4", country: JAPAN, name: ["元旦", "New Year's Day"], date: "2027-01-01" }
+];
+/* `fields` are what the add form asks for, `need` the ones it cannot leave empty. */
+var LISTS = {
+  newReps: { rows: NEW_REPS, add: "newReps", fields: ["id", "until"], need: ["id", "until"], cols: ["a.col.person", "ru.col.day", "ru.col.until"] },
+  key: { rows: KEY_ACCOUNTS, add: "key", fields: ["company", "owner", "country"], need: ["company", "owner"], cols: ["c.customer", "ru.col.owner", "c.country", "c.last"] },
+  products: { rows: PRODUCTS, add: "products", fields: ["name"], need: ["name"], cols: ["ru.col.product"] },
+  shows: { rows: SHOWS, add: "shows", fields: ["name", "city", "dates"], need: ["name"], cols: ["ru.col.show", "w.city", "ru.col.dates"] },
+  holidays: { rows: HOLIDAYS, add: "holidays", fields: ["country", "name", "date"], need: ["country", "name", "date"], cols: ["c.country", "ru.col.holiday", "ru.col.date"] }
+};
+function repById(id) { for (var i = 0; i < NEW_REPS.length; i += 1) if (NEW_REPS[i].id === id) return NEW_REPS[i]; return null; }
+function holidayById(id) { for (var i = 0; i < HOLIDAYS.length; i += 1) if (HOLIDAYS[i].id === id) return HOLIDAYS[i]; return null; }
+function dateWordOf(iso) {
+  var p = iso.split("-"), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  return state.locale === "zh" ? d.getFullYear() + " 年 " + (d.getMonth() + 1) + " 月 " + d.getDate() + " 日" : d.getDate() + " " + MONTHS_EN[d.getMonth()] + " " + d.getFullYear();
+}
+/* "今天 08:40", "昨天 17:05" or "11 月 13 日 16:20" from [days before the sample now, time]. */
+function momentWord(at) { return at[0] === 0 ? T("tw.today", { time: at[1] }) : at[0] === -1 ? T("tw.yesterday", { time: at[1] }) : dateWord(at[0]) + " " + at[1]; }
+
+function rulesPage() {
+  var edit = isOwner(), tab = state.rTab, list = tab !== "rules", tools = "";
+  var tabs = [["rules", "ru.tab.rules"]].concat(["newReps", "key", "products", "shows", "holidays"].map(function (t) { return [t, "ru.tab." + t, mListRows(t).length]; }));
+  if (edit && list) tools = '<button type="button" class="btn btn-outline" data-act="m-add" data-id="' + tab + '">' + icon("plus", 16) + esc(T("ru.add." + tab)) + "</button>";
+  return '<div class="page">' + mHead("ru.title") + mTabline("ru.tabsLabel", tabs.map(function (t) { return [t[0], t[0] === tab, t[1], t[2]]; }), tools) +
+    '<div id="m-panel" role="tabpanel">' + (list ? listTable(tab, edit) : rulesList(edit)) + "</div>" + "</div>";
+}
+function rulesList(edit) {
+  var h = '<ul class="rules">';
+  RULES.forEach(function (r) {
+    var field = (r.pick ? "rulepick|" : "rule|") + r.q, label = T("ru.ruleLabel", { name: T("q." + r.q) }), part;
+    if (r.pick) {
+      var on = fval(field, r.pick);
+      part = edit ? '<span class="pick" role="group" aria-label="' + esc(T("ru.pickLabel", { name: T("q." + r.q) })) + '">' + PICKS[r.q].map(function (o) {
+        return '<button type="button" class="pick-btn' + (o === on ? " is-on" : "") + '" data-act="m-pick" data-field="' + field + '" data-value="' + o + '" aria-pressed="' + String(o === on) + '">' + esc(T((r.q === "weekly" ? "wd." : "mo.") + o)) + "</button>";
+      }).join("") + "</span>" : esc(T((r.q === "weekly" ? "wd." : "mo.") + on));
+    } else {
+      var v = fval(field, r.value);
+      part = (edit ? cellInput(field, v, label, "is-inline") : "<b>" + esc(v) + "</b>") + " " + esc(T((v === "1" ? "mu.one." : "mu.") + RULE_UNIT[r.q]));
+    }
+    h += '<li class="rule"><div class="rule-name">' + icon(queueById(r.q).icon, 18) + "<span>" + esc(T("q." + r.q)) + '</span></div><div class="rule-body"><p class="sentence">' + T("mr." + r.q, r.pick ? (r.q === "weekly" ? { w: part } : { d: part }) : { n: part }) + '</p><p class="applies">' + esc(T("ru.applies")) + esc(T("ru.to." + r.q)) + "</p></div></li>";
+  });
+  return h + "</ul>";
+}
+/* The rows of one list: those saved and not removed, then the ones being added. */
+function mListRows(tab) {
+  var rows = LISTS[tab].rows.filter(function (r) { return !state.removed[tab + "|" + r.id]; });
+  (state.addRows[tab] || []).forEach(function (row, i) { rows.push({ added: i }); });
+  return rows;
+}
+function memberSelect(field, sellers, label) {
+  var on = fval(field, sellers.length ? sellers[0].id : "");
+  return '<select class="select" data-field="' + field + '" aria-label="' + esc(label) + '"' + invalid(field) + ">" + sellers.map(function (s) {
+    return '<option value="' + s.id + '"' + (s.id === on ? " selected" : "") + ">" + esc(sellerName(s)) + "</option>";
+  }).join("") + "</select>";
+}
+function countrySelect(field, label) {
+  var on = Number(fval(field, "0"));
+  return '<select class="select" data-field="' + field + '" aria-label="' + esc(label) + '"' + invalid(field) + ">" + COUNTRIES.map(function (c, i) {
+    return '<option value="' + i + '"' + (i === on ? " selected" : "") + ">" + esc(L(c)) + "</option>";
+  }).join("") + "</select>";
+}
+function listTable(tab, edit) {
+  var d = LISTS[tab], day = T("ru.dayWord", { n: ruleById("develop").value });
+  function td(k, html) { return '<td data-col="' + "abcdef"[k] + '"><span class="lbl">' + esc(T(d.cols[k])) + "</span>" + html + "</td>"; }
+  var h = '<table class="table mg"><thead><tr>' + d.cols.map(function (c) { return '<th scope="col">' + esc(T(c)) + "</th>"; }).join("") + (edit ? '<th scope="col"><span class="sr-only">' + esc(T("m.action")) + "</span></th>" : "") + "</tr></thead><tbody>";
+  d.rows.forEach(function (r) {
+    if (state.removed[tab + "|" + r.id]) return;
+    var c = "";
+    if (tab === "newReps") c = td(0, esc(sellerName(sellerById(r.id)))) + td(1, esc(day)) + td(2, edit ? dateInput("until|" + r.id, fval("until|" + r.id, r.until), T("ru.col.until")) : esc(dateWordOf(r.until)));
+    else if (tab === "key") c = td(0, esc(r.company)) + td(1, esc(sellerName(sellerById(r.owner)))) + td(2, esc(text(r.country))) + td(3, esc(T("last.days", { n: r.last })));
+    else if (tab === "products") c = td(0, esc(text(r.name)));
+    else if (tab === "shows") c = td(0, esc(text(r.name))) + td(1, esc(text(r.city))) + td(2, esc(text(r.dates)));
+    else c = td(0, esc(text(r.country))) + td(1, esc(text(r.name))) + td(2, edit ? dateInput("date|" + r.id, fval("date|" + r.id, r.date), T("ru.col.date")) : esc(dateWordOf(r.date)));
+    h += '<tr class="is-static">' + c + (edit ? '<td class="act-col"><button type="button" class="btn-word is-muted" data-act="m-remove" data-id="' + tab + "|" + r.id + '">' + esc(T("m.remove")) + "</button></td>" : "") + "</tr>";
+  });
+  var free = SELLERS.filter(function (s) { return !NEW_REPS.some(function (n) { return n.id === s.id && !state.removed["newReps|" + n.id]; }); });
+  (state.addRows[tab] || []).forEach(function (row, n) {
+    var f = function (name) { return "add|" + tab + "|" + n + "|" + name; };
+    var v = function (name) { return fval(f(name), ""); };
+    var text0 = function (name, label) { return cellInput(f(name), v(name), label, "is-wide"); };
+    var c = "";
+    if (tab === "newReps") c = td(0, memberSelect(f("id"), free, T("a.col.person"))) + td(1, esc(day)) + td(2, dateInput(f("until"), v("until"), T("ru.col.until")));
+    else if (tab === "key") c = td(0, text0("company", T("c.customer"))) + td(1, memberSelect(f("owner"), SELLERS, T("ru.col.owner"))) + td(2, text0("country", T("c.country"))) + td(3, "");
+    else if (tab === "products") c = td(0, text0("name", T("ru.col.product")));
+    else if (tab === "shows") c = td(0, text0("name", T("ru.col.show"))) + td(1, text0("city", T("w.city"))) + td(2, text0("dates", T("ru.col.dates")));
+    else c = td(0, countrySelect(f("country"), T("c.country"))) + td(1, text0("name", T("ru.col.holiday"))) + td(2, dateInput(f("date"), v("date"), T("ru.col.date")));
+    h += '<tr class="is-static is-new">' + c + (edit ? '<td class="act-col"><button type="button" class="btn-word" data-act="m-add-cancel" data-id="' + tab + "|" + n + '">' + esc(T("m.cancel")) + "</button></td>" : "") + "</tr>";
+  });
+  return h + "</tbody></table>";
+}
+/* The draft fields of an added row go when the row is cancelled, and the rows after it move up. */
+function dropAddFields(list, n, count) {
+  ["id", "until", "company", "owner", "country", "name", "city", "dates", "date"].forEach(function (f) {
+    delete state.draft["add|" + list + "|" + n + "|" + f];
+    for (var k = n + 1; k <= count; k += 1) {
+      var from = "add|" + list + "|" + k + "|" + f, to = "add|" + list + "|" + (k - 1) + "|" + f;
+      if (state.draft.hasOwnProperty(from)) { state.draft[to] = state.draft[from]; delete state.draft[from]; }
+    }
+  });
+}
+function clearInvalid(field) {
+  var at = state.invalid.indexOf(field);
+  if (at >= 0) {
+    state.invalid.splice(at, 1);
+    state.invalidMsg = state.invalid.length ? fieldError(state.invalid[0]) : "";
+  }
+}
+/* What an added row becomes when it is saved. A holiday's country is picked from a list, so its
+   value is the index of the pair. */
+function madeRow(tab, n, id) {
+  var v = function (name) { var k = "add|" + tab + "|" + n + "|" + name; return state.draft.hasOwnProperty(k) ? state.draft[k] : SAVED[k]; };
+  var r = { id: id };
+  LISTS[tab].fields.forEach(function (f) { r[f] = v(f); });
+  if (tab === "holidays") r.country = COUNTRIES[Number(r.country)] || r.country;
+  if (tab === "key") r.last = 0;
+  return r;
+}
+
+/* ── Warning rules and broadcasts ──
+   A warning rule fires by itself and says who is told and where it appears. A broadcast is
+   written by management; the newest one a seller has not seen waits on their Home. */
+var TO_KEYS = ["self", "manager"], CHAN_KEYS = ["home", "mail", "wecom"];
+var WARNS = [
+  { id: "enquiry", to: { self: true, manager: true }, chan: { home: true, mail: false, wecom: true }, on: true },
+  { id: "email", to: { self: true, manager: false }, chan: { home: true, mail: false, wecom: false }, on: true },
+  { id: "quote", to: { self: true, manager: false }, chan: { home: true, mail: true, wecom: false }, on: true },
+  { id: "develop", to: { self: true, manager: true }, chan: { home: false, mail: false, wecom: true }, on: true },
+  { id: "key", to: { self: true, manager: true }, chan: { home: true, mail: true, wecom: false }, on: true },
+  { id: "silent", to: { self: true, manager: false }, chan: { home: true, mail: false, wecom: false }, on: true },
+  { id: "report", to: { self: true, manager: true }, chan: { home: false, mail: false, wecom: true }, on: false },
+  { id: "target", to: { self: false, manager: true }, chan: { home: false, mail: true, wecom: false }, on: true }
+];
+function warnById(id) { for (var i = 0; i < WARNS.length; i += 1) if (WARNS[i].id === id) return WARNS[i]; return WARNS[0]; }
+/* `unread` names the sellers who have not seen a broadcast yet; `to` is "all" or a list of ids. */
+var CAST_SEQ = 0;
+function sampleCasts() {
+  return [
+    { id: "b1", level: "warn", to: "all", text: ["Nordic Light Expo 还有 14 天开展。还没发出邀请的客户，请在下周五前发完。", "Nordic Light Expo opens in 14 days. Please send the remaining invitations by next Friday."], rel: "show", chan: { home: true, mail: false, wecom: true }, at: [0, "08:30"], unread: ["lin", "wang", "sun"] },
+    { id: "b2", level: "notice", to: "all", text: ["本周周报请在周五 17:00 前提交。", "Please send this week's report by Friday 17:00."], rel: "weekly", chan: { home: true, mail: false, wecom: false }, at: [-3, "09:00"], unread: [] },
+    { id: "b3", level: "notice", to: ["chen", "zhang"], text: ["Meridian Retail 和 Falkenberg Bygg 的报价本周到期，请先跟进这两家。", "The quotes for Meridian Retail and Falkenberg Bygg expire this week. Please follow up with both first."], rel: "quote", chan: { home: true, mail: true, wecom: false }, at: [-4, "10:20"], unread: [] }
+  ];
+}
+function castSize(b) { return b.to === "all" ? SELLERS.length : b.to.length; }
+function castRead(b) { return castSize(b) - (b.unread ? b.unread.length : 0); }
+function castById(id) { for (var i = 0; i < state.sent.length; i += 1) if (state.sent[i].id === id) return state.sent[i]; return null; }
+function castToWord(b) {
+  if (b.to === "all") return T("wa.everyone");
+  var names = b.to.map(function (k) { return sellerName(sellerById(k)); });
+  return names.length > 2 ? T("wa.people", { n: names.length }) : L([names.join("、"), names.join(", ")]);
+}
+function warnsPage() {
+  var edit = isOwner(), rules = state.wTab === "rules";
+  var tools = !rules ? '<button type="button" class="btn btn-primary" data-act="m-bc-new">' + icon("plus", 16) + esc(T("wa.write")) + "</button>" : "";
+  return '<div class="page">' + mHead("wa.title") + mTabline("wa.tabsLabel", [["rules", rules, "wa.tab.rules", WARNS.length], ["cast", !rules, "wa.tab.cast", state.sent.length]], tools) +
+    '<div id="m-panel" role="tabpanel">' + (rules ? warnTable(edit) : castTable()) + "</div></div>";
+}
+function warnTable(edit) {
+  var h = '<table class="table mg"><thead><tr>' + ["wa.col.case", "wa.col.to", "wa.col.chan"].map(function (c) { return '<th scope="col">' + esc(T(c)) + "</th>"; }).join("") + (edit ? '<th scope="col">' + esc(T("wa.col.on")) + "</th>" : "") + "</tr></thead><tbody>";
+  WARNS.forEach(function (w) {
+    var base = "warn|" + w.id + "|", off = fval(base + "on", w.on ? "1" : "0") !== "1";
+    function group(kind, keys, prefix, saved) {
+      return '<td data-col="' + (kind === "to" ? "b" : "c") + '"><span class="lbl">' + esc(T(kind === "to" ? "wa.col.to" : "wa.col.chan")) + '</span><span class="chips">' + keys.map(function (k) {
+        var field = base + kind + "|" + k;
+        if (edit) return chip(field, T(prefix + k), isOn(field, saved[k]));
+        return saved[k] ? '<span class="tag">' + esc(T(prefix + k)) + "</span>" : "";
+      }).join("") + "</span></td>";
+    }
+    h += '<tr class="is-static"><td data-col="a"><span class="name' + (off ? " is-muted" : "") + '">' + esc(T("wa.n." + w.id)) + "</span>" + (!edit && off ? '<span class="tag">' + esc(T("wa.off")) + "</span>" : "") + '<span class="sub">' + esc(T("wa.d." + w.id)) + "</span></td>";
+    h += group("to", TO_KEYS, "wa.to.", w.to) + group("chan", CHAN_KEYS, "wa.chan.", w.chan);
+    if (edit) h += '<td data-col="d" class="act-col">' + switchEl(base + "on", T("wa.ruleLabel", { name: T("wa.n." + w.id) }), isOn(base + "on", w.on)) + "</td>";
+    h += "</tr>";
+  });
+  return h + "</tbody></table>";
+}
+function castTable() {
+  var h = '<table class="table mg"><thead><tr>' + ["wa.col.text", "wa.level", "wa.toLabel", "wa.col.sent", "wa.col.read"].map(function (c) { return '<th scope="col">' + esc(T(c)) + "</th>"; }).join("") + "</tr></thead><tbody>";
+  state.sent.forEach(function (b) {
+    h += '<tr data-act="m-cast" data-id="' + b.id + '"><td data-col="a"><button type="button" class="row-open" data-act="m-cast" data-id="' + b.id + '" aria-label="' + esc(T("wa.openCast")) + '">' + esc(text(b.text)) + '</button></td>' +
+      '<td data-col="b"><span class="lbl">' + esc(T("wa.level")) + '</span><span class="level' + (b.level === "warn" ? " is-warn" : "") + '">' + esc(T("wa.level." + b.level)) + "</span></td>" +
+      '<td data-col="c"><span class="lbl">' + esc(T("wa.toLabel")) + "</span>" + esc(castToWord(b)) + "</td>" +
+      '<td data-col="d"><span class="lbl">' + esc(T("wa.col.sent")) + "</span>" + esc(momentWord(b.at)) + "</td>" +
+      '<td data-col="e"><span class="lbl">' + esc(T("wa.col.read")) + '</span><span class="num">' + esc(T("wa.read", { read: castRead(b), n: castSize(b) })) + "</span></td></tr>";
+  });
+  return h + "</tbody></table>";
+}
+function bcWindow() {
+  var b = state.bc, some = b.to === "some", name = T("wa.cast");
+  function opt(act, id, on, label) { return '<button type="button" data-act="' + act + '" data-id="' + id + '" aria-pressed="' + String(on) + '">' + esc(label) + "</button>"; }
+  var err = b.err ? '<p class="form-err" role="alert">' + esc(b.err) + "</p>" : "";
+  var body = '<div class="form">' +
+    '<div class="frow"><span class="flabel">' + esc(T("wa.toLabel")) + '</span><div class="segc" role="group" aria-label="' + esc(T("wa.toLabel")) + '">' + opt("m-bc-to", "all", !some, T("wa.everyone")) + opt("m-bc-to", "some", some, T("wa.some")) + "</div>" +
+      (some ? '<span class="chips">' + SELLERS.map(function (s) { return chip("bc|some|" + s.id, sellerName(s), Boolean(b.some[s.id])); }).join("") + "</span>" : "") + "</div>" +
+    '<div class="frow"><span class="flabel">' + esc(T("wa.level")) + '</span><div class="segc" role="group" aria-label="' + esc(T("wa.level")) + '">' + opt("m-bc-level", "notice", b.level === "notice", T("wa.level.notice")) + opt("m-bc-level", "warn", b.level === "warn", T("wa.level.warn")) + "</div></div>" +
+    '<label class="frow is-col"><span class="flabel">' + esc(T("wa.textLabel")) + '</span><textarea class="input area" rows="4" data-field="bc|text" aria-label="' + esc(T("wa.textLabel")) + '" placeholder="' + esc(T("wa.textPlaceholder")) + '">' + esc(fval("bc|text", "")) + "</textarea></label>" +
+    '<div class="frow"><span class="flabel">' + esc(T("wa.chanLabel")) + '</span><span class="chips">' + CHAN_KEYS.map(function (k) { return chip("bc|chan|" + k, T("wa.chan." + k), b.chan[k]); }).join("") + "</span></div>" +
+    '<label class="frow"><span class="flabel">' + esc(T("wa.relLabel")) + '</span><select class="select" data-field="bc|rel" aria-label="' + esc(T("wa.relLabel")) + '"><option value="">' + esc(T("wa.relNone")) + "</option>" + QUEUES.map(function (q) { return '<option value="' + q.id + '"' + (b.rel === q.id ? " selected" : "") + ">" + esc(T("q." + q.id)) + "</option>"; }).join("") + "</select></label>" + err + "</div>";
+  return { who: '<span class="muted">' + esc(name) + "</span>", title: esc(T("wa.newTitle")), body: body,
+    foot: '<button type="button" class="btn btn-quiet" data-act="mwin-close">' + esc(T("m.cancel")) + '</button><button type="button" class="btn btn-primary" data-act="m-bc-send">' + esc(T("wa.send")) + "</button>" };
+}
+function castWindow(b) {
+  var q = b.rel ? queueById(b.rel) : null;
+  var facts = [["wa.level", T("wa.level." + b.level)], ["wa.toLabel", castToWord(b)], ["wa.col.sent", momentWord(b.at)], ["wa.col.read", T("wa.read", { read: castRead(b), n: castSize(b) })]];
+  if (q) facts.push(["wa.relLabel", T("q." + q.id)]);
+  return { who: '<span class="muted">' + esc(T("wa.cast")) + "</span>", title: esc(T("wa.cast")), body: '<dl class="facts">' + facts.map(function (p) { return fact(T(p[0]), p[1]); }).join("") + '</dl><p class="sentence">' + esc(text(b.text)) + "</p>",
+    foot: '<button type="button" class="btn btn-quiet" data-act="mwin-close">' + esc(T("m.close")) + "</button>" };
+}
+function sendCast() {
+  var b = state.bc, text0 = state.draft["bc|text"] || "", to = b.to === "all" ? "all" : SELLERS.filter(function (s) { return b.some[s.id]; }).map(function (s) { return s.id; }), err = null;
+  if (!text0.trim()) err = T("wa.err.text");
+  else if (b.to === "some" && !to.length) err = T("wa.err.people");
+  else if (!CHAN_KEYS.some(function (k) { return b.chan[k]; })) err = T("wa.err.chan");
+  if (err) { b.err = err; state.focusSel = '[data-field="bc|text"]'; return false; }
+  state.sent.unshift({ id: "c" + (CAST_SEQ += 1), level: b.level, to: to, text: text0.trim(), rel: b.rel, chan: { home: b.chan.home, mail: b.chan.mail, wecom: b.chan.wecom }, at: [0, "09:12"], unread: to === "all" ? SELLERS.map(function (s) { return s.id; }) : to.slice() });
+  state.draft["bc|text"] = "";
+  state.mwin = null;
+  state.winLeaving = true;
+  toastMsg(T("wa.sentToast", { n: castSize(state.sent[0]) }));
+  state.focusSel = "#page-title";
+  return true;
+}
+/* The newest broadcast this seller has not seen that appears on Home. */
+function castForMe() {
+  if (state.role === "owner") return null;
+  for (var i = 0; i < state.sent.length; i += 1) {
+    var b = state.sent[i];
+    if (b.chan.home && (b.to === "all" || b.to.indexOf(me().id) >= 0) && b.unread.indexOf(me().id) >= 0) return b;
+  }
+  return null;
+}
+function bannerHtml() {
+  var b = castForMe();
+  if (!b) return "";
+  var q = b.rel ? queueById(b.rel) : null;
+  return '<div class="banner" data-od-id="banner">' + icon(q ? q.icon : "megaphone", 18) + '<p class="banner-text"><strong class="level' + (b.level === "warn" ? " is-warn" : "") + '">' + esc(T("wa.level." + b.level)) + "</strong>" + esc(text(b.text)) + "</p>" +
+    (q ? '<button type="button" class="btn-word" data-act="open-queue" data-id="' + q.id + '">' + esc(T("wa.seeTodo", { name: T("q." + q.id) })) + "</button>" : "") +
+    '<button type="button" class="btn btn-quiet" data-act="bc-read" data-id="' + b.id + '">' + esc(T("wa.gotIt")) + "</button></div>";
+}
+
+/* ── Reports ── */
+var WEEK_WORDS = [["11 月 16 – 22 日", "16–22 Nov"], ["11 月 9 – 15 日", "9–15 Nov"], ["11 月 2 – 8 日", "2–8 Nov"]];
+var MONTH_WORDS = [["11 月", "November"], ["10 月", "October"], ["9 月", "September"]];
+/* Each period holds [revenue won, new customers, customer touches] per seller, and when each one
+   sent the report; a seller without an entry has not. `at` is [days before the sample now, time]. */
+var REPORTS = {
+  weekly: [
+    { fig: { chen: [92000, 1, 18], wang: [86000, 1, 15], lin: [128400, 1, 21], li: [64000, 1, 12], zhang: [41000, 0, 9], zhao: [12000, 0, 6], sun: [0, 0, 2], zhou: [0, 0, 0] },
+      at: { chen: [0, "08:40"], li: [0, "08:55"] } },
+    { fig: { chen: [118000, 2, 20], wang: [96000, 1, 16], lin: [142000, 1, 19], li: [88000, 1, 14], zhang: [77000, 1, 11], zhao: [35000, 0, 8], sun: [9000, 0, 3], zhou: [0, 0, 0] },
+      at: { chen: [-7, "16:20"], wang: [-7, "18:05"], lin: [-7, "17:10"], li: [-3, "09:02"], zhang: [-7, "17:40"], zhao: [-3, "10:12"] } },
+    { fig: { chen: [104000, 1, 17], wang: [88000, 1, 15], lin: [121000, 1, 18], li: [72000, 1, 13], zhang: [56000, 1, 10], zhao: [28000, 0, 7], sun: [14000, 0, 4], zhou: [0, 0, 0] },
+      at: { chen: [-14, "15:50"], wang: [-14, "17:30"], lin: [-12, "20:14"], li: [-14, "16:45"], zhang: [-11, "09:30"], zhao: [-14, "18:00"] } }
+  ],
+  monthly: [
+    { fig: { chen: [316000, 4, 54], wang: [288000, 3, 47], lin: [264000, 4, 63], li: [242000, 3, 41], zhang: [198000, 2, 37], zhao: [156000, 2, 29], sun: [0, 0, 1], zhou: [0, 0, 0] }, at: {} },
+    { fig: { chen: [438000, 5, 66], wang: [402000, 4, 59], lin: [371000, 4, 80], li: [336000, 3, 50], zhang: [281000, 2, 44], zhao: [224000, 2, 37], sun: [0, 0, 6], zhou: [0, 0, 0] },
+      at: { chen: [-18, "09:10"], wang: [-21, "17:20"], lin: [-21, "16:40"], li: [-18, "10:05"], zhang: [-21, "18:12"], zhao: [-17, "09:40"] } },
+    { fig: { chen: [402000, 4, 61], wang: [371000, 3, 52], lin: [349000, 3, 72], li: [298000, 3, 45], zhang: [246000, 2, 39], zhao: [198000, 2, 33], sun: [12000, 0, 5], zhou: [0, 0, 0] },
+      at: { chen: [-51, "16:10"], wang: [-51, "17:45"], lin: [-49, "10:20"], li: [-51, "16:55"], zhang: [-51, "17:30"], zhao: [-46, "09:15"] } }
+  ]
+};
+/* Written-out reports, by seller, kind and period (0 is the current one). The rest are summed up
+   from their figures. */
+var REPORT_TEXT = {
+  lin: {
+    weekly: [null,
+      [["本周成交 ¥14.2万，新增客户 1 个。给 6 家已报价客户发了跟进，Delta Retail Group 确认补货。", "Won ¥142k this week and added one customer. Followed up six quoted customers; Delta Retail Group confirmed a restock."],
+       ["把剩余的展会邀请发完。", "Send the remaining trade-show invitations."],
+       ["回访 4 家超过两个月未联系的客户。", "Revisit four customers with no contact for over two months."]]],
+    monthly: [null,
+      [["十月成交 ¥37.1万，新增客户 4 个。LightTech Asia 的首轮邀请已经发出，Pohjola Valo Oy 进入谈判。", "Won ¥371k in October and added four customers. The first LightTech Asia invitations are out, and Pohjola Valo Oy is in negotiation."],
+       ["跟进 Nordic Light Expo 的到展客户。", "Follow up the customers coming to Nordic Light Expo."],
+       ["补齐 5 家沉默客户的联系。", "Contact five customers who have gone quiet."]]]
+  },
+  chen: {
+    weekly: [
+      [["本周成交 ¥9.2万，新增客户 1 个。Bygmax AS 的轨道灯订单进入谈判。", "Won ¥92k this week and added one customer. Bygmax AS's track-light order is in negotiation."],
+       ["推动 Bygmax AS 签约。", "Close the Bygmax AS order."],
+       ["确认 Meridian Retail Inc. 的样品需求。", "Confirm Meridian Retail Inc.'s sample request."]]]
+  },
+  zhao: {
+    weekly: [
+      [["本周成交 ¥1.2万。发出 28 封开发邮件，收到 2 家回复。", "Won ¥12k this week. Sent 28 outreach emails and had two replies."],
+       ["补上 5 个逾期的报价跟进。", "Clear five overdue quote follow-ups."],
+       ["联系 3 家沉默客户。", "Contact three customers who have gone quiet."]]]
+  }
+};
+function reportState(kind, idx, s) { return REPORTS[kind][idx].at[s.id] ? "done" : idx === 0 ? "waiting" : "missing"; }
+function reportDue(kind, idx) {
+  if (idx > 0) return T("rp.late");
+  return kind === "weekly" ? T("rp.byToday") : T("rp.byDate", { date: L(["11 月 30 日", "30 Nov"]) });
+}
+function reportsPage() {
+  var kind = state.repTab, idx = state.repIdx, words = kind === "weekly" ? WEEK_WORDS : MONTH_WORDS;
+  var rows = SELLERS.map(function (s) { return { s: s, st: reportState(kind, idx, s) }; });
+  var done = rows.filter(function (r) { return r.st === "done"; }).length;
+  var key = state.repSort.key, rank = { missing: 0, waiting: 1, done: 2 };
+  /* By name in reading order, by status, or by revenue won; what is equal keeps the status order. */
+  function value(r) { return key === "a" ? sellerName(r.s) : key === "c" ? REPORTS[kind][idx].fig[r.s.id][0] : rank[r.st]; }
+  rows.sort(function (a, b) {
+    var va = value(a), vb = value(b);
+    return (key === "a" ? va.localeCompare(vb, state.locale === "zh" ? "zh-Hans" : "en") : va < vb ? -1 : va > vb ? 1 : 0) * state.repSort.dir || rank[a.st] - rank[b.st];
+  });
+  function th(col, label) {
+    var sorted = state.repSort.key === col;
+    return '<th scope="col"' + (sorted ? ' aria-sort="' + (state.repSort.dir === 1 ? "ascending" : "descending") + '"' : "") + '><button type="button" data-act="m-sort" data-id="' + col + '">' + esc(T(label)) + icon(sorted ? (state.repSort.dir === 1 ? "arrowUp" : "arrowDown") : "sort", 12) + "</button></th>";
+  }
+  var h = '<div class="page">' + mHead("rp.title") + mTabline("rp.tabsLabel", [["weekly", kind === "weekly", "rp.tab.weekly"], ["monthly", kind === "monthly", "rp.tab.monthly"]], stepper(kind, L(words[idx]))) +
+    '<p class="sentence m-note">' + esc(rows.length - done ? T("rp.summary", { done: done, left: rows.length - done, due: idx > 0 ? T("rp.dueLeft.late") : T(kind === "weekly" ? "rp.dueLeft.today" : "rp.dueLeft.soon", { date: L(["11 月 30 日", "30 Nov"]) }) }) : T("rp.allIn", { done: done })) + "</p>" +
+    '<div id="m-panel" role="tabpanel"><table class="table mg"><thead><tr>' + th("a", "a.col.person") + th("b", "rp.col.status") + th("c", "rp.col.won") + '<th scope="col">' + esc(T("kpi.new_customers")) + "</th>" + '<th scope="col">' + esc(T("rp.col.sentAt")) + "</th></tr></thead><tbody>";
+  rows.forEach(function (r) {
+    var f = REPORTS[kind][idx].fig[r.s.id], name = sellerName(r.s), you = r.s.id === me().id;
+    h += '<tr' + (you ? ' class="is-you"' : "") + '><td data-col="a"><button type="button" class="row-open" data-act="m-report" data-id="' + r.s.id + '" aria-label="' + esc(T("rp.openReport", { name: name, report: T("rp.reportName." + kind) })) + '">' + esc(name) + (you ? '<span class="you">' + esc(T("rank.you")) + "</span>" : "") + '</button><span class="sub">' + esc(T("roleWord." + r.s.role)) + "</span></td>" +
+      '<td data-col="b"><span class="lbl">' + esc(T("rp.col.status")) + '</span><span class="st-' + r.st + '">' + esc(T("rp.st." + r.st)) + "</span>" +
+      (r.st === "done" ? "" : '<span class="sub">' + esc(reportDue(kind, idx)) + "</span>") + "</td>" +
+      '<td data-col="c"><span class="lbl">' + esc(T("rp.col.won")) + '</span><span class="num">' + esc(money(f[0])) + "</span></td>" +
+      '<td data-col="d"><span class="lbl">' + esc(T("kpi.new_customers")) + '</span><span class="num">' + f[1] + "</span></td>" +
+      '<td data-col="e">' + (r.st === "done" ? '<span class="lbl">' + esc(T("rp.col.sentAt")) + '</span><span class="due">' + esc(momentWord(REPORTS[kind][idx].at[r.s.id])) + "</span>" : "") + "</td></tr>";
+  });
+  return h + "</tbody></table></div></div>";
+}
+function reportWindow(s) {
+  var kind = state.repTab, idx = state.repIdx, rec = REPORTS[kind][idx], f = rec.fig[s.id], name = sellerName(s), rep = T("rp.reportName." + kind), mine = s.id === me().id;
+  var head = { who: '<span class="muted">' + esc(T("roleWord." + s.role)) + "</span>", title: esc(T("rp.kind." + kind)), due: esc(L((kind === "weekly" ? WEEK_WORDS : MONTH_WORDS)[idx])) };
+  if (!rec.at[s.id]) {
+    var waiting = idx === 0;
+    return { who: head.who, title: head.title, due: head.due,
+      body: '<dl class="facts">' + fact(T("rp.col.status"), waiting ? T("rp.st.waiting") : T("rp.st.missing")) + '</dl><p class="sentence">' + esc(T("rp.notIn", { name: name, report: rep })) + "</p>",
+      foot: '<button type="button" class="btn btn-quiet" data-act="mwin-close">' + esc(T("m.close")) + "</button>" + (mine ? "" : '<button type="button" class="btn btn-primary" data-act="m-urge" data-id="' + s.id + '">' + esc(T("rp.urge")) + "</button>") };
+  }
+  var txt = ((REPORT_TEXT[s.id] || {})[kind] || [])[idx], plan = txt ? txt.slice(1) : [T("rp.planGeneric." + kind)];
+  var comment = state.comments[[s.id, kind, idx].join("|")];
+  var body = '<dl class="facts">' + fact(T("rp.col.won"), money(f[0])) + fact(T("kpi.new_customers"), String(f[1])) + fact(T("kpi.customer_touches"), String(f[2])) + "</dl>";
+  body += '<section class="rep"><h3>' + esc(T("rp.h.summary." + kind)) + '</h3><p class="sentence">' + esc(txt ? L(txt[0]) : T("rp.summaryT." + kind, { won: money(f[0]), n: f[1], m: f[2] })) + "</p></section>";
+  body += '<section class="rep"><h3>' + esc(T("rp.h.plan." + kind)) + "</h3><ul>" + plan.map(function (p) { return "<li>" + esc(L(p)) + "</li>"; }).join("") + "</ul></section>";
+  body += '<section class="rep"><h3>' + esc(T("rp.comment")) + "</h3>";
+  if (comment) body += '<p class="sentence">' + esc(comment) + "</p>";
+  else if (state.composing) body += '<textarea class="input area" id="comment" rows="3" data-input="comment" aria-label="' + esc(T("rp.comment")) + '" placeholder="' + esc(T("rp.commentPlaceholder", { name: name })) + '">' + esc(state.commentText) + "</textarea>";
+  else body += '<p class="sentence is-muted">' + esc(T("rp.noComment")) + "</p>";
+  body += "</section>";
+  var foot = '<button type="button" class="btn btn-quiet" data-act="mwin-close">' + esc(T("m.close")) + "</button>";
+  if (!mine) foot += state.composing ? '<button type="button" class="btn btn-primary" data-act="m-comment-save">' + esc(T("rp.saveComment")) + "</button>" : '<button type="button" class="btn btn-outline" data-act="m-comment">' + esc(T("rp.writeComment")) + "</button>";
+  return { who: head.who, title: head.title + " · " + esc(name), due: head.due, body: body, foot: foot };
+}
+
+/* ── Management windows ── */
+function personWindow(s) {
+  var i = IDX[state.period], k = KPI[s.id], o = OPS[s.id], div = [3, 1, 4][i], name = sellerName(s), pace = s.won[i] - Math.round(s.target[i] * GONE[state.period] / 100);
+  var health = healthOf(s);
+  var facts = [[ "kpi.revenue_won", money(s.won[i]) + (s.target[i] > 0 ? " · " + T("g.ofTarget", { share: pct(s.won[i], s.target[i]) }) : "")], ["kpi.new_customers", s.newCustomers[i] + (k.target.new_customers ? " / " + Math.round(k.target.new_customers / div) : "")], ["kpi.customer_touches", k.touches[i] + " / " + Math.round(k.target.customer_touches / div)], ["kpi.pipeline_added", money(k.pipeline[i])], ["a.col.last", lastWord(o)]];
+  var body = '<p class="sentence">' + esc(T(pace >= 0 ? "g.ahead" : "g.behind", { amount: money(Math.abs(pace)) })) + '</p><dl class="facts">' + facts.map(function (p) { return fact(T(p[0]), p[1]); }).join("") + "</dl>";
+  var foot = '<button type="button" class="btn btn-quiet" data-act="mwin-close">' + esc(T("m.close")) + "</button>";
+  if (isOwner()) foot += '<button type="button" class="btn btn-outline" data-act="m-records" data-id="' + s.id + '">' + esc(T("ov.records")) + "</button>";
+  if (nudgeable(o) && !state.nudged[s.id]) foot += '<button type="button" class="btn btn-primary" data-act="m-nudge" data-id="' + s.id + '">' + esc(T("ov.nudge")) + "</button>";
+  return { who: '<span class="muted">' + esc(T("roleWord." + s.role)) + '</span><span class="tag is-' + health + '">' + esc(T("ov.health." + health)) + "</span>", title: esc(name), due: esc(T("pn." + state.period)), body: body, foot: foot };
+}
+function nudgeWindow(s) {
+  var name = sellerName(s), days = OPS[s.id].last[0] === "days" ? OPS[s.id].last[1] : 0;
+  return { who: '<span class="muted">' + esc(T("ov.nudge")) + "</span>", title: esc(name),
+    body: '<p class="sentence">' + esc(days ? T("ov.nudgeBody", { name: name, days: days }) : T("ov.nudgeNever", { name: name })) + '</p><label class="frow is-col"><span class="flabel">' + esc(T("ov.taskLabel")) + '</span><input class="input" id="nudge-title" type="text" data-input="nudge-title" aria-label="' + esc(T("ov.taskLabel")) + '" value="' + esc(state.nudgeTitle) + '"></label>',
+    foot: '<button type="button" class="btn btn-quiet" data-act="mwin-close">' + esc(T("m.cancel")) + '</button><button type="button" class="btn btn-primary" data-act="m-nudge-create" data-id="' + s.id + '">' + esc(T("ov.createTask")) + "</button>" };
+}
+/* A management window takes the task window's frame: two header rows, the content, the actions. */
+function mwinHtml() {
+  var w = state.mwin, p;
+  if (!w) return "";
+  if (w.kind === "person") p = personWindow(sellerById(w.id));
+  else if (w.kind === "nudge") p = nudgeWindow(sellerById(w.id));
+  else if (w.kind === "report") p = reportWindow(sellerById(w.id));
+  else if (w.kind === "bc") p = bcWindow();
+  else if (w.kind === "cast") p = castWindow(castById(w.id));
+  if (!p) return "";
+  return '<div class="scrim" data-act="mwin-close"></div><div class="window" id="win" role="dialog" aria-modal="true" aria-labelledby="win-title" tabindex="-1">' +
+    '<div class="win-head"><div class="win-top"><div class="win-who">' + p.who + "</div></div>" + '<div class="win-sub"><h2 id="win-title">' + p.title + "</h2>" + (p.due ? '<span class="win-due">' + p.due + "</span>" : "") + "</div></div>" +
+    '<div class="win-body">' + p.body + "</div>" + (p.foot ? '<div class="win-foot">' + p.foot + "</div>" : "") +
+    '<button type="button" class="win-close" data-act="mwin-close" aria-label="' + esc(T("w.close")) + '">' + icon("close", 16) + "</button></div>";
+}
+function closeMwin() {
+  state.mwin = null;
+  state.winLeaving = true;
+  state.composing = false;
+  state.focusSel = [state.mBack, "#page-title"];
+}
+
+/* 重新开始 puts every sample figure, rule and list back as it was. */
+var FRESH = JSON.stringify({ stage: STAGE_WIN, rules: RULES, kpi: KPI, targets: SELLERS.map(function (s) { return s.target; }), warns: WARNS, lists: Object.keys(LISTS).map(function (k) { return LISTS[k].rows; }) });
+function restore() {
+  var f = JSON.parse(FRESH), keys = Object.keys(LISTS);
+  STAGE_WIN = f.stage;
+  RULES.forEach(function (r, i) { r.value = f.rules[i].value; r.pick = f.rules[i].pick; });
+  Object.keys(KPI).forEach(function (id) { Object.assign(KPI[id].target, f.kpi[id].target); });
+  SELLERS.forEach(function (s, i) { s.target = f.targets[i]; });
+  WARNS.forEach(function (w, i) { w.to = { self: f.warns[i].to.self, manager: f.warns[i].to.manager }; w.chan = { home: f.warns[i].chan.home, mail: f.warns[i].chan.mail, wecom: f.warns[i].chan.wecom }; w.on = f.warns[i].on; });
+  keys.forEach(function (k, i) { var rows = LISTS[k].rows; rows.length = 0; f.lists[i].forEach(function (row) { rows.push(row); }); });
+  GOALS = [null, {}];
+  state.comments = {};
+  state.sent = null;
+}
+
 /* ── Scenes ── */
 function base(role) {
   var keep = { locale: state.locale, narrow: state.narrow };
@@ -1153,7 +2198,18 @@ var SCENES = [
   { id: "people", group: "team", key: "sc.people", note: "n.people", run: function () { base("owner"); state.view = "activity"; } },
   { id: "log", group: "team", key: "sc.log", note: "n.log", run: function () { base("owner"); state.view = "activity"; state.actTab = "log"; state.actMember = "lin"; } },
   { id: "actEmpty", group: "team", key: "sc.empty", note: "n.empty", run: function () { base("owner"); state.view = "activity"; state.actTab = "log"; state.actMember = "zhou"; } },
-  { id: "denied", group: "team", key: "sc.denied", note: "n.denied", run: function () { base("rep"); state.view = "activity"; state.actDenied = true; } }
+  { id: "denied", group: "team", key: "sc.denied", note: "n.denied", run: function () { base("rep"); state.view = "activity"; state.actDenied = true; } },
+  { id: "mOverview", group: "manage", key: "sc.mOverview", note: "n.mOverview", run: function () { base("owner"); openManage("overview"); } },
+  { id: "mPerson", group: "manage", key: "sc.mPerson", note: "n.mPerson", run: function () { base("owner"); openManage("overview"); state.mwin = { kind: "person", id: "lin" }; state.focusSel = "#win"; } },
+  { id: "mGoals", group: "manage", key: "sc.mGoals", note: "n.mGoals", run: function () { base("owner"); openManage("goals"); } },
+  { id: "mGoalsMgr", group: "manage", key: "sc.mGoalsMgr", note: "n.mGoalsMgr", run: function () { base("manager"); openManage("goals"); } },
+  { id: "mRules", group: "manage", key: "sc.mRules", note: "n.mRules", run: function () { base("owner"); openManage("rules"); } },
+  { id: "mLists", group: "manage", key: "sc.mLists", note: "n.mLists", run: function () { base("owner"); openManage("rules"); state.rTab = "key"; } },
+  { id: "mWarns", group: "manage", key: "sc.mWarns", note: "n.mWarns", run: function () { base("owner"); openManage("warns"); } },
+  { id: "mCast", group: "manage", key: "sc.mCast", note: "n.mCast", run: function () { base("owner"); openManage("warns"); state.wTab = "cast"; } },
+  { id: "mReports", group: "manage", key: "sc.mReports", note: "n.mReports", run: function () { base("manager"); openManage("reports"); } },
+  { id: "mReport", group: "manage", key: "sc.mReport", note: "n.mReport", run: function () { base("manager"); openManage("reports"); state.mwin = { kind: "report", id: "chen" }; state.focusSel = "#win"; } },
+  { id: "repCast", group: "manage", key: "sc.repCast", note: "n.repCast", run: function () { base("rep"); } }
 ];
 function sceneById(id) {
   for (var i = 0; i < SCENES.length; i += 1) if (SCENES[i].id === id) return SCENES[i];
@@ -1195,6 +2251,29 @@ function reset() {
   state.sheet = false;
   state.panel = true;
   state.markedDone = {};
+  state.mPage = "overview";
+  state.mwin = null;
+  state.mBack = null;
+  state.draft = {};
+  state.addRows = {};
+  state.removed = {};
+  state.invalid = [];
+  state.invalidMsg = "";
+  state.gQ = 0;
+  state.ovTab = "all";
+  state.ovSort = { key: "e", dir: -1 };
+  state.nudged = {};
+  state.nudgeTitle = null;
+  state.rTab = "rules";
+  state.wTab = "rules";
+  state.bc = null;
+  state.repTab = "weekly";
+  state.repIdx = 0;
+  state.repSort = { key: "b", dir: 1 };
+  state.composing = false;
+  state.commentText = "";
+  state.comments = state.comments || {};
+  state.sent = state.sent || sampleCasts();
 }
 /* Reps see their own figures; a manager can switch; the owner has only the team's. */
 function effScope() { return state.role === "rep" ? "own" : (state.scope || "team"); }
@@ -1215,20 +2294,22 @@ function railHtml() {
 }
 /* The CRM workspace's pages. In the product a to-do list is Review Tasks with a filter, so
    Review stays the current page there. Team overview is for managers and up; Team activity for
-   owners and admins. */
+   owners and admins. The other management pages follow under a heading of their own. */
 function navList() {
-  var current = state.view === "home" ? "home" : state.view === "activity" ? "activity" : "review";
+  var page = { overview: "teamOverview", goals: "goals", rules: "rules", warns: "warns", reports: "reports" };
+  var current = state.view === "home" ? "home" : state.view === "activity" ? "activity" : state.view === "manage" ? page[state.mPage] : "review";
+  // The page id is the management page's own name (the entry 团队概览 opens "overview").
+  function row(it, act, page) {
+    return '<button type="button" class="nav-row"' + (it[0] === current ? ' aria-current="page"' : "") + ' data-act="' + (act || "out") + '"' + (page ? ' data-id="' + page + '"' : "") + (act ? "" : ' data-name="nv.' + it[0] + '"') + ">" + icon(it[1], 18) + "<span>" + esc(T("nv." + it[0])) + "</span></button>";
+  }
+  var act = { home: "home", activity: "activity-open", teamOverview: "manage-open" };
   var items = [["home", "house"], ["review", "bot"], ["contacts", "user"], ["companies", "building"], ["deals", "trending"], ["outreach", "send"], ["overview", "layout"], ["sales", "trending"]];
   if (state.role !== "rep") items.push(["teamOverview", "users"]);
   if (state.role === "owner") items.push(["activity", "activity"]);
   items.push(["performance", "gauge"], ["records", "message"]);
-  var h = '<div class="nav-list">';
-  items.forEach(function (it) {
-    var cur = it[0] === current;
-    var act = it[0] === "home" ? "home" : it[0] === "activity" ? "activity-open" : "out";
-    h += '<button type="button" class="nav-row"' + (cur ? ' aria-current="page"' : "") + ' data-act="' + act + '"' + (act === "out" ? ' data-name="nv.' + it[0] + '"' : "") + ">" + icon(it[1], 18) + "<span>" + esc(T("nv." + it[0])) + "</span></button>";
-  });
-  return h + "</div>";
+  var h = '<div class="nav-list">' + items.map(function (it) { return row(it, act[it[0]], it[0] === "teamOverview" ? "overview" : null); }).join("") + "</div>";
+  if (state.role !== "rep") h += '<p class="nav-label">' + esc(T("nv.manage")) + "</p>" + '<div class="nav-list">' + [["goals", "target"], ["rules", "listChecks"], ["warns", "bellRing"], ["reports", "fileText"]].map(function (it) { return row(it, "manage-open", it[0]); }).join("") + "</div>";
+  return h;
 }
 function panelHtml() {
   return '<div class="panel-toggle-wrap"><button type="button" class="panel-toggle" data-act="panel-toggle" aria-label="' + esc(T(state.panel ? "p.hide" : "p.show")) + '" aria-expanded="' + String(state.panel) + '">' + icon(state.panel ? "panelClose" : "panelOpen", 16) + "</button></div>" +
@@ -1248,11 +2329,31 @@ function toastHtml() {
   if (!state.toast) return "";
   return '<div class="toast" role="status">' + icon("check", 16) + "<span>" + esc(state.toast) + "</span></div>";
 }
+/* A confirmation stays a few seconds and leaves by itself; it never stacks up with the next one. */
+var toastTimer = null, toastSeq = 0;
+function toastMsg(msg) {
+  state.toast = msg;
+  var seq = toastSeq += 1;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () {
+    if (seq !== toastSeq) return;
+    var el = document.querySelector(".toast");
+    if (el) el.classList.add("is-leaving");
+    setTimeout(function () {
+      if (seq !== toastSeq) return;
+      state.toast = null;
+      var shown = document.querySelectorAll(".toast");
+      for (var i = 0; i < shown.length; i += 1) if (shown[i].parentNode) shown[i].parentNode.removeChild(shown[i]);
+    }, 220);
+  }, 4000);
+}
 
 /* ── Home ── */
 function homePage() {
   var h = '<div class="page">';
   h += '<header class="page-head"><h1>' + esc(T("h.date")) + '</h1><p class="page-desc">' + esc(T("h.updated")) + "</p></header>";
+  /* The newest broadcast this seller has not seen, when there is one. */
+  h += bannerHtml();
   h += goalSection();
   if (state.role === "owner") h += teamSection();
   h += tasksSection();
@@ -1281,7 +2382,10 @@ function goalFigures() {
     won = m.won[i];
   }
   SELLERS.forEach(function (s) { if (s.target[i] > 0) { mean += pct(s.won[i], s.target[i]); n += 1; } });
-  return { i: i, scope: scope, f: f, gone: GONE[state.period], target: target, won: won, share: pct(won, target), prorated: Math.round(target * GONE[state.period] / 100), mean: n ? Math.round(mean / n) : 0, diff: won - Math.round(target * GONE[state.period] / 100), forecastShare: pct(f.forecast, target) };
+  /* Sellers at or ahead of their own prorated target, the figure under the bar. */
+  var onPace = 0;
+  SELLERS.forEach(function (s) { if (s.target[i] > 0 && s.won[i] >= Math.round(s.target[i] * GONE[state.period] / 100)) onPace += 1; });
+  return { i: i, scope: scope, f: f, gone: GONE[state.period], target: target, won: won, share: pct(won, target), prorated: Math.round(target * GONE[state.period] / 100), mean: n ? Math.round(mean / n) : 0, diff: won - Math.round(target * GONE[state.period] / 100), forecastShare: pct(f.forecast, target), onPace: onPace };
 }
 function heroHtml(g) {
   var h = '<div class="hero"><p class="hero-label"><strong>' + esc(T(g.scope === "team" ? "g.teamTotal" : "kpi.revenue_won")) + "</strong><span>" + esc(T("g.gone", { period: T("pn." + state.period), share: g.gone })) + "</span></p>";
@@ -1298,7 +2402,7 @@ function heroHtml(g) {
   h += '<dl class="figs"><div><dt>' + esc(T("g.prorated")) + "</dt><dd>" + esc(money(g.prorated)) + "</dd></div>";
   if (g.scope === "own") h += "<div><dt>" + esc(T("g.teamMean")) + "</dt><dd>" + g.mean + "%</dd></div>";
   h += "<div><dt>" + esc(T("g.forecast")) + "</dt><dd>" + esc(money(g.f.forecast)) + " · " + g.forecastShare + "%</dd></div></dl>";
-  if (g.scope === "team") h += '<p class="bar-foot">' + esc(T("g.onPacePeople", { n: g.f.onPace[0], total: g.f.onPace[1] })) + "</p>";
+  if (g.scope === "team") h += '<p class="bar-foot">' + esc(T("g.onPacePeople", { n: g.onPace, total: SELLERS.length })) + "</p>";
   return h + "</div>";
 }
 /* What the team ranking is measured by. Amounts and new customers follow the picked period; the
@@ -1337,7 +2441,7 @@ function rankHtml(g) {
     var r = rows[k], you = r.id === my;
     return "<tr" + (you ? ' class="is-you"' : "") + "><td>" + places[k] + "</td><td>" + esc(sellerName(r)) + (you ? ' <span class="you">' + esc(T("rank.you")) + "</span>" : "") + "</td>" +
       '<td class="r">' + esc(metric === "won" ? money(r.won[i]) : rankValue(r, metric, i)) + "</td>" +
-      (metric === "won" ? '<td class="r">' + (you && state.noTarget ? esc(T("rank.notSet")) : pct(r.won[i], r.target[i]) + "%") + "</td>" : "") + "</tr>";
+      (metric === "won" ? '<td class="r">' + ((you && state.noTarget) || !r.target[i] ? esc(T("rank.notSet")) : pct(r.won[i], r.target[i]) + "%") + "</td>" : "") + "</tr>";
   }
   for (k = 0; k < upto; k += 1) html += row(k);
   if (gapAt >= 0) {
@@ -1350,16 +2454,13 @@ function rankHtml(g) {
   return h + "</div>";
 }
 function kpiStrip(g) {
-  var f = g.f;
-  /* The rep's new customers are their own count, the same number as their row in the ranking. */
-  var newCustomers = g.scope === "own" ? sellerById(me().id).newCustomers[g.i] : f.customers[0];
-  var items = [
-    ["kpi.deals_won", String(f.deals[0]), String(f.deals[1])],
-    ["kpi.new_customers", String(newCustomers), String(f.customers[1])],
-    ["kpi.pipeline_added", money(f.pipeline[0]), money(f.pipeline[1])],
-    ["kpi.win_rate", f.winRate[0] + "%", f.winRate[1] + "%"],
-    ["kpi.customer_touches", String(f.touches[0]), String(f.touches[1])]
-  ];
+  /* The seller's own figures are the row in KPI and SELLERS, the same ones the team overview and
+     the targets page show; the team's are their sums. */
+  var i = g.i, own = g.scope === "own" ? sellerById(me().id) : null;
+  var items = KPIS.slice(1).map(function (k) {
+    var a = own ? kpiActual(own, k, i) : teamActual(k, i), t = own ? kpiTarget(own, k, i) : teamTarget(k, i);
+    return ["kpi." + k, kpiWord(k, a), t === null ? T("rank.notSet") : kpiWord(k, t)];
+  });
   /* The target may wrap under a long value (English amounts), never into the next figure. */
   return '<div data-od-id="kpis"><h3 class="sr-only">' + esc(T("g.otherTargets")) + '</h3><dl class="kpis">' + items.map(function (it) {
     return "<div><dt>" + esc(T(it[0])) + "</dt><dd><span>" + esc(it[1]) + '<wbr> <span class="of">/ ' + esc(it[2]) + "</span></span></dd></div>";
@@ -1415,15 +2516,16 @@ function queueCounts(q) {
   return { n: rows.length, late: late, today: today, next: late || today || first !== last ? null : first };
 }
 /* The modules this role's Home shows: New customer outreach only where there is a daily number. */
-function homeQueues() {
-  return QUEUES.filter(function (q) { return q.id !== "develop" || Boolean(QUOTA[state.role]); });
-}
-function quotaSent(left) { return QUOTA[state.role].day - left; }
+/* New customer outreach is for the people on the new-reps list; its daily number is the rule's. */
+function isNewRep(id) { return Boolean(repById(id)); }
+function dailyNumber() { return ruleById("develop").value; }
+function homeQueues() { return QUEUES.filter(function (q) { return q.id !== "develop" || isNewRep(me().id); }); }
+function quotaSent(left) { return dailyNumber() - left; }
 /* The tile's second line, in parts that each stay on one line: what is late and due today, or the
    one day everything still waiting is due on. */
 function tileParts(q, c) {
   if (c.n === 0) return [T("t.none")];
-  if (q.id === "develop") return [T("t.quota", { sent: quotaSent(c.n), day: QUOTA[state.role].day })];
+  if (q.id === "develop") return [T("t.quota", { sent: quotaSent(c.n), day: dailyNumber() })];
   var parts = [];
   if (c.late) parts.push(T("t.overdue", { n: c.late }));
   if (c.today) parts.push(T("t.today", { n: c.today }));
@@ -1562,9 +2664,16 @@ function sortValue(q, r, key) {
   if (key === "d") return "doneAt" in r ? -9 - r.doneAt : dueKey(q, r);
   if (key === "a") return text(r.a);
   if (key === "b") return text(r.b);
+  /* The type column sorts by its words in reading order, whatever day the row also carries. */
+  if (q.cols[2] === "c.type") return typeOrder(q).indexOf(thirdText(q, r));
   /* A date column sorts by the day itself, not by the order its words happen to sort as text. */
   var v = r.c === undefined ? r.d1 : r.c;
   return typeof v === "number" ? v : thirdText(q, r);
+}
+/* A module's distinct type words in reading order: pinyin in Chinese, A to Z in English. */
+function typeOrder(q) {
+  var seen = {};
+  return q.rows.map(function (r) { return thirdText(q, r); }).filter(function (t) { if (seen[t]) return false; seen[t] = 1; return true; }).sort(function (a, b) { return a.localeCompare(b, state.locale === "zh" ? "zh-Hans" : "en"); });
 }
 function rowHtml(q, r) {
   var open = !("doneAt" in r);
@@ -1587,7 +2696,7 @@ function emptyBlock(q) {
 }
 function queuePage() {
   var q = queueById(state.queue), rows = listRows(q), counts = tabCounts(q);
-  var quota = q.id === "develop" ? '<p class="page-desc">' + esc(T("t.quotaLeft", { sent: quotaSent(counts.all), day: QUOTA[state.role].day, left: counts.all })) + "</p>" : "";
+  var quota = q.id === "develop" ? '<p class="page-desc">' + esc(T("t.quotaLeft", { sent: quotaSent(counts.all), day: dailyNumber(), left: counts.all })) + "</p>" : "";
   var h = '<div class="page">';
   h += '<header class="page-head"><nav class="crumbs" aria-label="' + esc(T("p.crumbs")) + '"><button type="button" data-act="home">' + esc(T("nv.home")) + "</button>" + icon("chevronRight", 18) +
     '<h1 id="page-title" tabindex="-1">' + esc(T("q." + q.id)) + '</h1><button type="button" class="info" data-act="info" data-id="' + q.id + '" aria-label="' + esc(T("l.infoLabel")) + '" aria-haspopup="dialog"' + (state.info && state.info.key === q.id ? ' aria-expanded="true"' : "") + ">" + icon("info", 16) + "</button></nav>" + quota + "</header>";
@@ -1669,7 +2778,8 @@ function peopleRows() {
   list.sort(function (a, b) {
     var va = key === "a" ? sellerName(a.s) : key === "b" ? lastRank(a.o) : key === "d" ? a.ops : a.watch.n;
     var vb = key === "a" ? sellerName(b.s) : key === "b" ? lastRank(b.o) : key === "d" ? b.ops : b.watch.n;
-    return (va < vb ? -1 : va > vb ? 1 : 0) * dir || a.ops - b.ops;
+    /* Names in reading order, as on the other tables: pinyin in Chinese, A to Z in English. */
+    return (key === "a" ? va.localeCompare(vb, state.locale === "zh" ? "zh-Hans" : "en") : va < vb ? -1 : va > vb ? 1 : 0) * dir || a.ops - b.ops;
   });
   return list;
 }
@@ -1717,7 +2827,7 @@ function logRows() {
   });
 }
 function dayWordHeading(day) {
-  return day === 0 ? T("day.today", { date: dayWord(0) }) : day === 1 ? T("day.yesterday", { date: dayWord(-1) }) : dayWord(-day);
+  return day === 0 ? T("day.today", { date: dateWord(0) }) : day === 1 ? T("day.yesterday", { date: dateWord(-1) }) : dateWord(-day);
 }
 function logList() {
   var rows = logRows(), person = state.actMember === "all" ? null : sellerById(state.actMember);
@@ -1872,10 +2982,18 @@ function placeOverlays() {
     menu.style.top = (below < mr.height && tr.top - 16 > below ? tr.top - ar.top - mr.height - 4 : tr.bottom - ar.top + 4) + "px";
     menu.style.left = Math.max(16, Math.min(tr.right - mr.width - ar.left, appEl.clientWidth - mr.width - 16)) + "px";
   }
+  var bar = document.getElementById("savebar"), tst = document.querySelector(".toast");
+  if (tst) tst.style.bottom = bar ? bar.offsetHeight + 28 + "px" : "";
+  if (bar) {
+    // Over the foot of the stage, as wide as the page inside it (the stage keeps 24 px).
+    var br = appEl.getBoundingClientRect();
+    bar.style.left = br.left + 24 + "px";
+    bar.style.right = window.innerWidth - br.right + 24 + "px";
+  }
 }
 function applyFocus(stage) {
   if (state.focusSel) {
-    var sels = Array.isArray(state.focusSel) ? state.focusSel : [state.focusSel];
+    var sels = (Array.isArray(state.focusSel) ? state.focusSel : [state.focusSel]).filter(Boolean);
     state.focusSel = null;
     for (var i = 0; i < sels.length; i += 1) {
       var target = sels[i] === "#pop" ? document.getElementById("pop") : stage.querySelector(sels[i]);
@@ -1889,13 +3007,15 @@ function render() {
   state.winLeaving = false;
   renderChrome();
   var stage = document.getElementById("stage");
-  var inner = state.view === "home" ? homePage() : state.view === "queue" ? queuePage() : activityPage();
+  var inner = state.view === "home" ? homePage() : state.view === "queue" ? queuePage() : state.view === "manage" ? managePage() : activityPage();
   stage.innerHTML = app(inner);
   var appEl = stage.querySelector(".app"), q = state.view === "queue" ? queueById(state.queue) : null;
   var extra = popoverHtml() + toastHtml();
   if (q && state.win !== null) extra = windowHtml(q, listRows(q)) + extra;
+  if (state.mwin) extra = mwinHtml() + extra;
   if (state.rankMenu && state.view === "home") extra = rankMenuHtml() + extra;
   appEl.insertAdjacentHTML("beforeend", extra);
+  mountSavebar();
   renderRail();
   placeOverlays();
   applyFocus(stage);
@@ -1934,7 +3054,7 @@ document.addEventListener("click", function (e) {
   if (roleBtn) { go(roleBtn.getAttribute("data-role")); return; }
   var view = t.closest("[data-view]");
   if (view) { state.narrow = view.getAttribute("data-view") === "narrow"; renderChrome(); return; }
-  if (t.closest('[data-proto="reset"]')) { go("rep"); return; }
+  if (t.closest('[data-proto="reset"]')) { restore(); go("rep"); return; }
   var sg = t.closest("[data-segc]");
   if (sg) {
     var nm = sg.getAttribute("data-segc"), val = sg.getAttribute("data-value");
@@ -1954,8 +3074,18 @@ document.addEventListener("click", function (e) {
   var act = el.getAttribute("data-act"), id = el.getAttribute("data-id"), i, rows, r;
   if (state.rankMenu && act !== "rank-menu" && act !== "rank-pick") state.rankMenu = false;
   if (act !== "sheet-open" && state.sheet) state.sheet = false;
+  /* A management page opens from the navigation with whoever is signed in. */
+  if (act === "manage-open") {
+    base(state.role);
+    openManage(id);
+    state.scene = null;
+    state.note = "n.manage";
+    window.scrollTo(0, 0);
+    render();
+    return;
+  }
   /* Moving to another page starts at its top, as a navigation does. */
-  var moves = { home: 1, "open-queue": 1, "activity-open": 1, "act-person": 1, "act-all": 1 };
+  var moves = { home: 1, "open-queue": 1, "activity-open": 1, "act-person": 1, "act-all": 1, "m-records": 1 };
   if (act === "home") {
     state.view = "home"; state.win = null; state.scene = state.role; state.note = null; state.focusSel = "#page-title";
   }
@@ -1992,9 +3122,115 @@ document.addEventListener("click", function (e) {
     r = rows[state.win];
     var next = rows[state.win + 1] || rows[state.win - 1];
     (state.markedDone[q.id] = state.markedDone[q.id] || {})[r.id] = true;
-    state.toast = T("w.doneToast", { title: rowTitle(q, r) });
+    toastMsg(T("w.doneToast", { title: rowTitle(q, r) }));
     state.win = null;
     state.focusSel = next ? ['[data-act="open-item"][data-id="' + next.id + '"]', "#page-title"] : "#page-title";
+  }
+  else if (act === "m-tab") {
+    state[state.mPage === "rules" ? "rTab" : state.mPage === "warns" ? "wTab" : state.mPage === "reports" ? "repTab" : "ovTab"] = id;
+    state.mwin = null;
+    state.focusSel = '[data-act="m-tab"][data-id="' + id + '"]';
+  }
+  else if (act === "m-sort") {
+    var sk = state.mPage === "reports" ? "repSort" : "ovSort", so = state[sk];
+    state[sk] = so.key === id ? { key: id, dir: -so.dir } : { key: id, dir: 1 };
+    state.focusSel = '.table th [data-id="' + id + '"]';
+  }
+  else if (act === "m-step") {
+    if (id === "quarter") state.gQ += Number(el.getAttribute("data-dir")); else state.repIdx += Number(el.getAttribute("data-dir"));
+    state.mwin = null;
+    state.focusSel = "#page-title";
+  }
+  else if (act === "m-chip") {
+    var fld = el.getAttribute("data-field");
+    if (fld.indexOf("bc|") === 0) {
+      var bp = fld.split("|");
+      if (bp[1] === "some") state.bc.some[bp[2]] = !state.bc.some[bp[2]]; else state.bc.chan[bp[2]] = !state.bc.chan[bp[2]];
+      state.bc.err = null;
+    } else {
+      state.draft[fld] = (el.getAttribute("role") === "switch" ? el.getAttribute("aria-checked") === "true" : el.getAttribute("aria-pressed") === "true") ? "0" : "1";
+      clearInvalid(fld);
+    }
+    state.focusSel = '[data-act="m-chip"][data-field="' + fld + '"]';
+  }
+  else if (act === "m-pick") {
+    var pf = el.getAttribute("data-field"), pv = el.getAttribute("data-value");
+    state.draft[pf] = pv;
+    clearInvalid(pf);
+    state.focusSel = '[data-act="m-pick"][data-value="' + pv + '"]';
+  }
+  else if (act === "m-add") {
+    state.addRows[id] = state.addRows[id] || [];
+    var n = state.addRows[id].length;
+    state.addRows[id].push(true);
+    /* The selects of the new row open on a choice, and that choice is the row's from the start: without
+       it a row whose select was left alone would be refused as empty while showing a name. */
+    if (id === "newReps") state.draft["add|newReps|" + n + "|id"] = (SELLERS.filter(function (x) { return !repById(x.id) || state.removed["newReps|" + x.id]; })[0] || { id: "" }).id;
+    else if (id === "key") state.draft["add|key|" + n + "|owner"] = SELLERS[0].id;
+    else if (id === "holidays") state.draft["add|holidays|" + n + "|country"] = "0";
+    state.focusSel = ['[data-field="add|' + id + "|" + (state.addRows[id].length - 1) + "|" + (id === "newReps" ? "until" : id === "holidays" ? "name" : LISTS[id].fields[0]) + '"]', '[data-act="m-add"]'];
+  }
+  else if (act === "m-add-cancel") {
+    var ac = id.split("|"), rows0 = state.addRows[ac[0]], n0 = Number(ac[1]);
+    rows0.splice(n0, 1);
+    dropAddFields(ac[0], n0, rows0.length);
+    state.focusSel = '[data-act="m-add"][data-id="' + ac[0] + '"]';
+  }
+  else if (act === "m-remove") {
+    state.removed[id] = true;
+    state.focusSel = '[data-act="m-add"][data-id="' + id.split("|")[0] + '"]';
+  }
+  else if (act === "m-save") { saveDrafts(); }
+  else if (act === "m-discard") { discardDrafts(); }
+  else if (act === "m-person") { state.mwin = { kind: "person", id: id }; state.mBack = '[data-act="m-person"][data-id="' + id + '"]'; state.focusSel = "#win"; }
+  else if (act === "m-records") {
+    state.view = "activity"; state.actTab = "log"; state.actMember = id; state.actQuery = ""; state.actDenied = false;
+    state.scene = "log"; state.note = "n.log"; state.focusSel = "#act-member";
+  }
+  // From a row's own 提醒 TA button the focus returns to the person's name: that button is gone once the task exists.
+  else if (act === "m-nudge") { if (!state.mwin) state.mBack = '[data-act="m-person"][data-id="' + id + '"]'; state.mwin = { kind: "nudge", id: id }; state.nudgeTitle = T("ov.taskDefault"); state.focusSel = "#nudge-title"; }
+  else if (act === "m-nudge-create") {
+    state.nudged[id] = true;
+    state.mwin = null;
+    state.winLeaving = true;
+    toastMsg(T("ov.createdToast", { name: sellerName(sellerById(id)) }));
+    state.focusSel = [state.mBack || '[data-act="m-person"][data-id="' + id + '"]', "#page-title"];
+  }
+  else if (act === "mwin-close") { closeMwin(); }
+  else if (act === "m-report") { state.mwin = { kind: "report", id: id }; state.mBack = '[data-act="m-report"][data-id="' + id + '"]'; state.composing = false; state.focusSel = "#win"; }
+  else if (act === "m-comment") { state.composing = true; state.commentText = ""; state.focusSel = "#comment"; }
+  else if (act === "m-comment-cancel") { state.composing = false; state.focusSel = '[data-act="m-comment"]'; }
+  else if (act === "m-comment-save") {
+    if (state.commentText.trim()) {
+      state.comments[[state.mwin.id, state.repTab, state.repIdx].join("|")] = state.commentText.trim();
+      toastMsg(T("rp.commentToast"));
+    }
+    state.composing = false;
+    state.focusSel = "#win";
+  }
+  else if (act === "m-urge") {
+    var us = sellerById(id), uk = state.repTab, ui = state.repIdx;
+    state.sent.unshift({ id: "c" + (CAST_SEQ += 1), level: "notice", to: [id], text: T("rp.urgeText." + (ui === 0 ? "waiting" : "missing"), { name: sellerName(us), report: T("rp.reportName." + uk), due: reportDue(uk, ui) }), rel: uk, chan: { home: true, mail: false, wecom: false }, at: [0, "09:12"], unread: [id] });
+    state.mwin = null;
+    state.winLeaving = true;
+    toastMsg(T("rp.urgedToast", { name: sellerName(us), report: T("rp.reportName." + uk) }));
+    state.focusSel = "#page-title";
+  }
+  else if (act === "m-cast") { state.mwin = { kind: "cast", id: id }; state.mBack = '#m-panel .row-open[data-act="m-cast"][data-id="' + id + '"]'; state.focusSel = "#win"; }
+  else if (act === "m-bc-new") {
+    state.bc = { to: "all", some: {}, level: "notice", chan: { home: true, mail: false, wecom: false }, rel: "", err: null };
+    delete state.draft["bc|text"];
+    state.mBack = '[data-act="m-bc-new"]';
+    state.mwin = { kind: "bc" };
+    state.focusSel = '[data-field="bc|text"]';
+  }
+  else if (act === "m-bc-to") { state.bc.to = id; state.bc.err = null; state.focusSel = '[data-act="m-bc-to"][data-id="' + id + '"]'; }
+  else if (act === "m-bc-level") { state.bc.level = id; state.focusSel = '[data-act="m-bc-level"][data-id="' + id + '"]'; }
+  else if (act === "m-bc-send") { if (!sendCast()) { render(); return; } }
+  else if (act === "bc-read") {
+    var rb = castById(id);
+    if (rb) rb.unread = rb.unread.filter(function (u) { return u !== me().id; });
+    state.focusSel = "#page-title";
   }
   else if (act === "retry") { state.load[id] = "ready"; }
   else if (act === "rank-toggle") { state.rankAll = !state.rankAll; state.focusSel = '[data-act="rank-toggle"]'; }
@@ -2028,7 +3264,11 @@ document.addEventListener("click", function (e) {
 });
 
 document.addEventListener("input", function (e) {
+  var field = e.target.getAttribute("data-field");
+  if (field) { if (field === "bc|rel") state.bc.rel = e.target.value; else setField(field, e.target.value); return; }
   var kind = e.target.getAttribute("data-input");
+  if (kind === "nudge-title") { state.nudgeTitle = e.target.value; return; }
+  if (kind === "comment") { state.commentText = e.target.value; return; }
   if (!kind) return;
   if (kind === "query") state.query = e.target.value; else state.actQuery = e.target.value;
   if (!e.isComposing) refreshList();
@@ -2039,6 +3279,9 @@ document.addEventListener("compositionend", function (e) {
 document.addEventListener("change", function (e) {
   var t = e.target;
   if (t.id === "scene-select" && t.value) { go(t.value); return; }
+  var field = t.getAttribute("data-field");
+  /* The field already reported its text as it was typed; the change that comes with leaving it is not a new edit. */
+  if (field) { if (field === "bc|rel") state.bc.rel = t.value; else if (!state.draft.hasOwnProperty(field) || state.draft[field] !== t.value) setField(field, t.value); return; }
   var kind = t.getAttribute("data-select");
   if (!kind) return;
   if (kind === "member") { state.actMember = t.value; state.actQuery = ""; }
@@ -2049,6 +3292,7 @@ document.addEventListener("change", function (e) {
 document.addEventListener("keydown", function (e) {
   if (e.key !== "Escape") return;
   if (state.win !== null) closeWindow();
+  else if (state.mwin) closeMwin();
   else if (state.info) { var a = state.info.anchor; state.info = null; state.focusSel = a; }
   else if (state.rankMenu) { state.rankMenu = false; state.focusSel = "#rank-by"; }
   else if (state.sheet) { state.sheet = false; state.focusSel = ".topbar [data-act=\"sheet-open\"]"; }
