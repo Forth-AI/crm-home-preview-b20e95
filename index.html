@@ -219,9 +219,19 @@ svg{display:block;flex:none}
 .figs dt{font-size:var(--type-label);color:var(--wb-muted)}
 .figs dd{font-size:var(--type-body);font-weight:500;font-variant-numeric:tabular-nums}
 .rank{min-width:0;padding-left:var(--space-8);border-left:1px solid var(--wb-line)}
-.rank-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-2)}
+.rank-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-2)}
 .rank-head h3{font-size:var(--type-section);font-weight:600;line-height:1.4}
-.rank-head span{font-size:var(--type-label);color:var(--wb-muted)}
+.rank-by{display:flex;align-items:center;gap:var(--space-2);min-width:0}
+.rank-by > span{font-size:var(--type-label);color:var(--wb-muted);white-space:nowrap}
+/* A single-choice dropdown, as the product renders one in place of a native select: the button names
+   the current choice, the list under it marks the chosen one. */
+.dd{appearance:none;display:inline-flex;align-items:center;gap:var(--space-2);height:32px;max-width:100%;padding:0 var(--space-3);border:1px solid var(--wb-line);border-radius:var(--radius-md);background:var(--background);font-size:var(--type-body);color:var(--wb-you-ink);white-space:nowrap;transition:background-color var(--dur-fast) var(--ease)}
+.dd:hover{background:var(--muted)}
+.dd svg{flex:none;color:var(--wb-muted)}
+.dd-menu{position:absolute;z-index:80;min-width:128px;padding:var(--space-1);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);box-shadow:0 4px 6px -1px color-mix(in oklch,var(--wb-you-ink) 10%,transparent),0 2px 4px -2px color-mix(in oklch,var(--wb-you-ink) 10%,transparent);font-size:var(--type-body);line-height:20px;animation:pop var(--dur-enter) var(--ease)}
+.dd-item{position:relative;display:flex;align-items:center;gap:var(--space-2);width:100%;height:32px;padding:0 var(--space-2) 0 var(--space-8);border:0;border-radius:var(--radius-sm);background:none;font:inherit;color:var(--wb-you-ink);text-align:left;white-space:nowrap;cursor:default}
+.dd-item:hover,.dd-item:focus{background:var(--muted);outline:none}
+.dd-item[aria-selected=true]::before{content:"";position:absolute;left:var(--space-3);width:8px;height:8px;border-radius:var(--radius-full);background:currentColor}
 .rank-table{width:100%;border-collapse:collapse;font-size:var(--type-body);font-variant-numeric:tabular-nums}
 .rank-table th{padding:0 var(--space-2) var(--space-2);font-size:var(--type-label);font-weight:400;color:var(--wb-muted);text-align:left;white-space:nowrap}
 .rank-table th:first-child,.rank-table td:first-child{padding-left:var(--space-3)}
@@ -456,7 +466,7 @@ zh: {
   "sc.manager":"经理首页","sc.owner":"所有者首页",
   "sc.people":"按人查看","sc.log":"操作记录","sc.empty":"成员没有记录","sc.denied":"无权查看",
 
-  "n.rep":"销售登录后先看到两件事：目标进度和待办。业绩沿用「销售目标」和「我的业绩」的数字与用词；待办分 12 个模块，每个是「审核任务」里的一类任务，数字就是这类任务的待办数。",
+  "n.rep":"销售登录后先看到两件事：目标进度和待办。业绩沿用「销售目标」和「我的业绩」的数字与用词；待办分 12 个模块，每个是「审核任务」里的一类任务，数字就是这类任务的待办数。团队排名可按已成交金额、新客户数量（所选周期内）或总客户数量（名下全部客户）来排。",
   "n.noTarget":"目标按季度在「设置 › 销售目标」里设置，月目标和年度目标由季度目标分摊、相加。未设置时不显示目标和进度，与「我的业绩」一致。",
   "n.cleared":"某一类没有待办时数字显示 0。全部处理完后模块保持原位，首页结构不变。",
   "n.loading":"目标和待办各自加载、各自失败，互不牵连。骨架与实际布局一致，数据到了原位替换。",
@@ -496,7 +506,7 @@ zh: {
   "g.ahead":"比按比例目标多 {amount}","g.behind":"比按比例目标少 {amount}","g.onPace":"与按比例目标持平",
   "g.onPacePeople":"达到按比例目标的销售 {n} / {total}",
   "g.barLabel":"已成交 {share}%,时间已过去 {gone}%,按比例目标 {prorated}%",
-  "rank.title":"团队排名","rank.by":"按已成交金额","rank.people":"{n} 人","rank.pos":"#","rank.person":"销售","rank.won":"已成交","rank.of":"为目标","rank.you":"你","rank.notSet":"未设置",
+  "rank.title":"团队排名","rank.by":"按","rank.metricLabel":"排名依据","rank.m.won":"已成交金额","rank.m.new":"新客户数量","rank.m.total":"总客户数量","rank.people":"{n} 人","rank.pos":"#","rank.person":"销售","rank.won":"已成交","rank.new":"新客户数","rank.total":"客户数","rank.of":"为目标","rank.you":"你","rank.notSet":"未设置",
   "rank.all":"查看全部 {n} 人","rank.top":"只看前 {n} 人","rank.gap":"中间 {n} 人",
   "g.noTarget.month":"这个月还没有目标。","g.noTarget.quarter":"这个季度还没有目标。","g.noTarget.year":"今年还没有目标。",
   "g.noTargetBody":"管理员还没有在「设置 › 销售目标」里设置。未设置时不显示目标和进度。",
@@ -593,7 +603,7 @@ en: {
   "sc.manager":"Manager Home","sc.owner":"Owner Home",
   "sc.people":"By person","sc.log":"Operation log","sc.empty":"No operations yet","sc.denied":"Not allowed",
 
-  "n.rep":"A rep opens Home to two things: progress against target, and what is waiting. The figures and words come from Sales targets and My performance. To-dos sit in 12 modules; each is one kind of task on Review Tasks, counted as such.",
+  "n.rep":"A rep opens Home to two things: progress against target, and what is waiting. The figures and words come from Sales targets and My performance. To-dos sit in 12 modules; each is one kind of task on Review Tasks, counted as such. The team ranking can be ordered by revenue won, by new customers (in the picked period) or by total customers (everyone in the seller's book).",
   "n.noTarget":"Targets are set per quarter under Settings › Sales targets; month and year come from the quarter. With no target, no target or pace is shown — the same as My performance.",
   "n.cleared":"A module with nothing waiting reads 0. When everything is done the modules stay where they are, and Home keeps its shape.",
   "n.loading":"Targets and to-dos load and fail on their own. The skeleton matches the layout it fills.",
@@ -633,7 +643,7 @@ en: {
   "g.ahead":"{amount} ahead of the prorated target","g.behind":"{amount} behind the prorated target","g.onPace":"Level with the prorated target",
   "g.onPacePeople":"{n} of {total} sellers at or ahead of pace",
   "g.barLabel":"{share}% of target won, {gone}% of the period gone, prorated target {prorated}%",
-  "rank.title":"Team ranking","rank.by":"By revenue won","rank.people":"{n} sellers","rank.pos":"#","rank.person":"Seller","rank.won":"Won","rank.of":"Of target","rank.you":"You","rank.notSet":"Not set",
+  "rank.title":"Team ranking","rank.by":"By","rank.metricLabel":"Rank by","rank.m.won":"Revenue won","rank.m.new":"New customers","rank.m.total":"Total customers","rank.people":"{n} sellers","rank.pos":"#","rank.person":"Seller","rank.won":"Won","rank.new":"New customers","rank.total":"Customers","rank.of":"Of target","rank.you":"You","rank.notSet":"Not set",
   "rank.all":"Show all {n}","rank.top":"Top {n} only","rank.gap":"{n} more",
   "g.noTarget.month":"No target is set for this month.","g.noTarget.quarter":"No target is set for this quarter.","g.noTarget.year":"No target is set for this year.",
   "g.noTargetBody":"An admin has not set it under Settings › Sales targets. With no target, no target or pace is shown.",
@@ -837,16 +847,19 @@ function sellerName(s) { return state.locale === "zh" ? s.zh : s.en; }
 function sellerById(id) { for (var i = 0; i < SELLERS.length; i += 1) if (SELLERS[i].id === id) return SELLERS[i]; return null; }
 
 /* Sellers, their targets and what they won: [month, quarter, year]. Targets are the quarter's
-   (Settings › Sales targets); the month is the quarter spread by days, the year its quarters. */
+   (Settings › Sales targets); the month is the quarter spread by days, the year its quarters.
+   `newCustomers` counts the customers first won in the period; the eight add up to the team's
+   figure in FIGS and the rep's row is the `own` one. `customers` is everyone in the seller's
+   book, whatever the period. */
 var SELLERS = [
-  { id: "chen", zh: "陈晓", en: "Chen Xiao", role: "rep",     target: [500000, 1500000, 6000000], won: [460200, 1312000, 5498000] },
-  { id: "wang", zh: "王睿", en: "Wang Rui", role: "manager", target: [500000, 1500000, 6000000], won: [420000, 1204000, 5102000] },
-  { id: "lin",  zh: "林悦", en: "Lin Yue", role: "rep",      target: [500000, 1500000, 6000000], won: [386400, 1086400, 4236000] },
-  { id: "li",   zh: "李婷", en: "Li Ting", role: "rep",      target: [500000, 1500000, 6000000], won: [352100, 986000, 3974000] },
-  { id: "zhang",zh: "张浩", en: "Zhang Hao", role: "rep",    target: [500000, 1500000, 6000000], won: [298000, 861000, 3310000] },
-  { id: "zhao", zh: "赵敏", en: "Zhao Min", role: "rep",     target: [500000, 1500000, 6000000], won: [241400, 652000, 2865000] },
-  { id: "sun",  zh: "孙磊", en: "Sun Lei", role: "rep",      target: [500000, 1500000, 6000000], won: [176000, 412000, 1962000] },
-  { id: "zhou", zh: "周倩", en: "Zhou Qian", role: "rep",    target: [350000, 1050000, 4200000], won: [0, 0, 0] }
+  { id: "chen", zh: "陈晓", en: "Chen Xiao", role: "rep",     target: [500000, 1500000, 6000000], won: [460200, 1312000, 5498000], newCustomers: [6, 19, 64], customers: 96 },
+  { id: "wang", zh: "王睿", en: "Wang Rui", role: "manager", target: [500000, 1500000, 6000000], won: [420000, 1204000, 5102000], newCustomers: [4, 18, 56], customers: 88 },
+  { id: "lin",  zh: "林悦", en: "Lin Yue", role: "rep",      target: [500000, 1500000, 6000000], won: [386400, 1086400, 4236000], newCustomers: [5, 16, 74], customers: 82 },
+  { id: "li",   zh: "李婷", en: "Li Ting", role: "rep",      target: [500000, 1500000, 6000000], won: [352100, 986000, 3974000], newCustomers: [4, 12, 42], customers: 77 },
+  { id: "zhang",zh: "张浩", en: "Zhang Hao", role: "rep",    target: [500000, 1500000, 6000000], won: [298000, 861000, 3310000], newCustomers: [3, 9, 33], customers: 63 },
+  { id: "zhao", zh: "赵敏", en: "Zhao Min", role: "rep",     target: [500000, 1500000, 6000000], won: [241400, 652000, 2865000], newCustomers: [3, 7, 21], customers: 54 },
+  { id: "sun",  zh: "孙磊", en: "Sun Lei", role: "rep",      target: [500000, 1500000, 6000000], won: [176000, 412000, 1962000], newCustomers: [2, 3, 11], customers: 41 },
+  { id: "zhou", zh: "周倩", en: "Zhou Qian", role: "rep",    target: [350000, 1050000, 4200000], won: [0, 0, 0], newCustomers: [0, 0, 0], customers: 6 }
 ];
 var PERIODS = ["month", "quarter", "year"];
 var IDX = { month: 0, quarter: 1, year: 2 };
@@ -1157,6 +1170,8 @@ function reset() {
   state.period = "month";
   state.scope = null;
   state.rankAll = false;
+  state.rankBy = "won";
+  state.rankMenu = false;
   state.queue = null;
   state.tab = "all";
   state.query = "";
@@ -1286,10 +1301,31 @@ function heroHtml(g) {
   if (g.scope === "team") h += '<p class="bar-foot">' + esc(T("g.onPacePeople", { n: g.f.onPace[0], total: g.f.onPace[1] })) + "</p>";
   return h + "</div>";
 }
+/* What the team ranking is measured by. Amounts and new customers follow the picked period; the
+   customer book counts everyone the seller has. Only amounts are read against a target. */
+var RANK_METRICS = ["won", "new", "total"];
+function rankValue(s, metric, i) { return metric === "won" ? s.won[i] : metric === "new" ? s.newCustomers[i] : s.customers; }
+function rankSelectHtml() {
+  return '<button type="button" class="dd" id="rank-by" data-act="rank-menu" aria-haspopup="listbox" aria-expanded="' + String(state.rankMenu) + '"' + (state.rankMenu ? ' aria-controls="rank-menu"' : "") + ' aria-labelledby="rank-by-label rank-by-value"><span id="rank-by-value">' + esc(T("rank.m." + state.rankBy)) + "</span>" + icon("chevron", 16) + "</button>";
+}
+function rankMenuHtml() {
+  return '<div class="dd-menu" id="rank-menu" role="listbox" aria-label="' + esc(T("rank.metricLabel")) + '">' + RANK_METRICS.map(function (m) {
+    return '<button type="button" class="dd-item" role="option" aria-selected="' + String(m === state.rankBy) + '" tabindex="-1" data-act="rank-pick" data-id="' + m + '">' + esc(T("rank.m." + m)) + "</button>";
+  }).join("") + "</div>";
+}
+/* Takes the list away without drawing the page again, so focus can move on to where it was headed. */
+function closeRankMenu() {
+  state.rankMenu = false;
+  var menu = document.getElementById("rank-menu"), trig = document.getElementById("rank-by");
+  if (menu && menu.parentNode) menu.parentNode.removeChild(menu);
+  if (trig) { trig.setAttribute("aria-expanded", "false"); trig.removeAttribute("aria-controls"); }
+}
 function rankHtml(g) {
   if (SELLERS.length < 2) return "";
-  var i = g.i, my = me().id;
-  var rows = SELLERS.slice().sort(function (a, b) { return b.won[i] - a.won[i]; });
+  var i = g.i, my = me().id, metric = state.rankBy;
+  /* Most first. Sellers with the same value share a place and keep the revenue order between them. */
+  var rows = SELLERS.slice().sort(function (a, b) { return rankValue(b, metric, i) - rankValue(a, metric, i) || b.won[i] - a.won[i]; });
+  var places = rows.map(function (r) { var v = rankValue(r, metric, i), place = 1; rows.forEach(function (x) { if (rankValue(x, metric, i) > v) place += 1; }); return place; });
   var myIdx = -1;
   rows.forEach(function (r, k) { if (r.id === my) myIdx = k; });
   var html = "", k, gapAt = -1, upto = rows.length;
@@ -1297,24 +1333,29 @@ function rankHtml(g) {
     upto = 5;
     if (myIdx > 4) { upto = 3; gapAt = myIdx; }
   }
-  function row(r, pos) {
-    var you = r.id === my;
-    return "<tr" + (you ? ' class="is-you"' : "") + "><td>" + pos + "</td><td>" + esc(sellerName(r)) + (you ? ' <span class="you">' + esc(T("rank.you")) + "</span>" : "") + '</td><td class="r">' + esc(money(r.won[i])) + '</td><td class="r">' + (you && state.noTarget ? esc(T("rank.notSet")) : pct(r.won[i], r.target[i]) + "%") + "</td></tr>";
+  function row(k) {
+    var r = rows[k], you = r.id === my;
+    return "<tr" + (you ? ' class="is-you"' : "") + "><td>" + places[k] + "</td><td>" + esc(sellerName(r)) + (you ? ' <span class="you">' + esc(T("rank.you")) + "</span>" : "") + "</td>" +
+      '<td class="r">' + esc(metric === "won" ? money(r.won[i]) : rankValue(r, metric, i)) + "</td>" +
+      (metric === "won" ? '<td class="r">' + (you && state.noTarget ? esc(T("rank.notSet")) : pct(r.won[i], r.target[i]) + "%") + "</td>" : "") + "</tr>";
   }
-  for (k = 0; k < upto; k += 1) html += row(rows[k], k + 1);
+  for (k = 0; k < upto; k += 1) html += row(k);
   if (gapAt >= 0) {
-    html += '<tr class="gap"><td colspan="4">' + esc(T("rank.gap", { n: gapAt - 3 })) + "</td></tr>";
-    html += row(rows[gapAt], gapAt + 1);
+    html += '<tr class="gap"><td colspan="' + (metric === "won" ? 4 : 3) + '">' + esc(T("rank.gap", { n: gapAt - 3 })) + "</td></tr>";
+    html += row(gapAt);
   }
-  var h = '<div class="rank" data-od-id="rank"><div class="rank-head"><h3>' + esc(T("rank.title")) + "</h3><span>" + esc(T("rank.by")) + "</span></div>";
-  h += '<table class="rank-table"><thead><tr><th scope="col">' + esc(T("rank.pos")) + '</th><th scope="col">' + esc(T("rank.person")) + '</th><th scope="col" class="r">' + esc(T("rank.won")) + '</th><th scope="col" class="r">' + esc(T("rank.of")) + "</th></tr></thead><tbody>" + html + "</tbody></table>";
+  var h = '<div class="rank" data-od-id="rank"><div class="rank-head"><h3>' + esc(T("rank.title")) + '</h3><div class="rank-by"><span id="rank-by-label">' + esc(T("rank.by")) + "</span>" + rankSelectHtml() + "</div></div>";
+  h += '<table class="rank-table"><thead><tr><th scope="col">' + esc(T("rank.pos")) + '</th><th scope="col">' + esc(T("rank.person")) + '</th><th scope="col" class="r">' + esc(T("rank." + metric)) + "</th>" + (metric === "won" ? '<th scope="col" class="r">' + esc(T("rank.of")) + "</th>" : "") + "</tr></thead><tbody>" + html + "</tbody></table>";
   if (rows.length > 5) h += '<div class="rank-foot"><button type="button" class="btn-word is-muted" data-act="rank-toggle">' + esc(T(state.rankAll ? "rank.top" : "rank.all", { n: state.rankAll ? 5 : rows.length })) + "</button></div>";
   return h + "</div>";
 }
-function kpiStrip(f) {
+function kpiStrip(g) {
+  var f = g.f;
+  /* The rep's new customers are their own count, the same number as their row in the ranking. */
+  var newCustomers = g.scope === "own" ? sellerById(me().id).newCustomers[g.i] : f.customers[0];
   var items = [
     ["kpi.deals_won", String(f.deals[0]), String(f.deals[1])],
-    ["kpi.new_customers", String(f.customers[0]), String(f.customers[1])],
+    ["kpi.new_customers", String(newCustomers), String(f.customers[1])],
     ["kpi.pipeline_added", money(f.pipeline[0]), money(f.pipeline[1])],
     ["kpi.win_rate", f.winRate[0] + "%", f.winRate[1] + "%"],
     ["kpi.customer_touches", String(f.touches[0]), String(f.touches[1])]
@@ -1337,7 +1378,7 @@ function goalSection() {
       (state.role === "rep" ? "" : '<button type="button" class="btn btn-primary" data-act="out" data-name="g.setTargets">' + esc(T("g.setTargets")) + "</button>") + "</div>" + rankHtml(goalFigures()) + "</div>";
   } else {
     var g = goalFigures();
-    h += '<div class="goal">' + heroHtml(g) + rankHtml(g) + "</div>" + kpiStrip(g.f);
+    h += '<div class="goal">' + heroHtml(g) + rankHtml(g) + "</div>" + kpiStrip(g);
   }
   return h + "</div>";
 }
@@ -1824,6 +1865,13 @@ function placeOverlays() {
       pop.style.left = Math.max(16, Math.min(r.left - ar.left, appEl.clientWidth - pop.offsetWidth - 16)) + "px";
     }
   }
+  var menu = document.getElementById("rank-menu"), trig = document.getElementById("rank-by");
+  if (menu && trig) {
+    // Under the filter with the right edges level; above it when the viewport ends too soon below.
+    var tr = trig.getBoundingClientRect(), mr = menu.getBoundingClientRect(), below = window.innerHeight - tr.bottom - 16;
+    menu.style.top = (below < mr.height && tr.top - 16 > below ? tr.top - ar.top - mr.height - 4 : tr.bottom - ar.top + 4) + "px";
+    menu.style.left = Math.max(16, Math.min(tr.right - mr.width - ar.left, appEl.clientWidth - mr.width - 16)) + "px";
+  }
 }
 function applyFocus(stage) {
   if (state.focusSel) {
@@ -1846,6 +1894,7 @@ function render() {
   var appEl = stage.querySelector(".app"), q = state.view === "queue" ? queueById(state.queue) : null;
   var extra = popoverHtml() + toastHtml();
   if (q && state.win !== null) extra = windowHtml(q, listRows(q)) + extra;
+  if (state.rankMenu && state.view === "home") extra = rankMenuHtml() + extra;
   appEl.insertAdjacentHTML("beforeend", extra);
   renderRail();
   placeOverlays();
@@ -1879,7 +1928,7 @@ document.addEventListener("click", function (e) {
   var sc = t.closest("[data-scene]");
   if (sc) { go(sc.getAttribute("data-scene")); return; }
   var lang = t.closest("[data-lang]");
-  if (lang) { state.locale = lang.getAttribute("data-lang"); render(); return; }
+  if (lang) { state.locale = lang.getAttribute("data-lang"); state.rankMenu = false; render(); return; }
   /* The role buttons double as the way into each role's Home scene. */
   var roleBtn = t.closest("[data-role]");
   if (roleBtn) { go(roleBtn.getAttribute("data-role")); return; }
@@ -1892,14 +1941,18 @@ document.addEventListener("click", function (e) {
     if (nm === "period") state.period = val;
     else if (nm === "scope") state.scope = val;
     else if (nm === "range") state.actRange = Number(val);
+    state.rankMenu = false;
     render();
     return;
   }
   if (state.info && t.closest("#pop")) return;
   var el = t.closest("[data-act]");
+  /* Clicking anywhere else closes the ranking's list. */
+  if (state.rankMenu && !el) { state.rankMenu = false; render(); return; }
   if (state.info && !(el && el.getAttribute("data-act") === "info")) { state.info = null; if (!el) { render(); return; } }
   if (!el) return;
   var act = el.getAttribute("data-act"), id = el.getAttribute("data-id"), i, rows, r;
+  if (state.rankMenu && act !== "rank-menu" && act !== "rank-pick") state.rankMenu = false;
   if (act !== "sheet-open" && state.sheet) state.sheet = false;
   /* Moving to another page starts at its top, as a navigation does. */
   var moves = { home: 1, "open-queue": 1, "activity-open": 1, "act-person": 1, "act-all": 1 };
@@ -1945,6 +1998,8 @@ document.addEventListener("click", function (e) {
   }
   else if (act === "retry") { state.load[id] = "ready"; }
   else if (act === "rank-toggle") { state.rankAll = !state.rankAll; state.focusSel = '[data-act="rank-toggle"]'; }
+  else if (act === "rank-menu") { state.rankMenu = !state.rankMenu; if (state.rankMenu) state.focusSel = '#rank-menu [aria-selected="true"]'; }
+  else if (act === "rank-pick") { state.rankBy = id; state.rankMenu = false; state.focusSel = "#rank-by"; }
   else if (act === "activity-open") {
     state.view = "activity"; state.win = null;
     state.actDenied = state.role !== "owner";
@@ -1995,10 +2050,39 @@ document.addEventListener("keydown", function (e) {
   if (e.key !== "Escape") return;
   if (state.win !== null) closeWindow();
   else if (state.info) { var a = state.info.anchor; state.info = null; state.focusSel = a; }
+  else if (state.rankMenu) { state.rankMenu = false; state.focusSel = "#rank-by"; }
   else if (state.sheet) { state.sheet = false; state.focusSel = ".topbar [data-act=\"sheet-open\"]"; }
   else return;
   render();
 });
+/* The ranking's list takes the arrow keys: down opens it from its button, the arrows move through
+   the choices, Enter or Space picks the focused one (each is a button, so it clicks). */
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Tab" && state.rankMenu && e.target.closest && e.target.closest("#rank-menu")) {
+    /* Tab carries on from the filter, as it would have without the list. */
+    closeRankMenu();
+    var back = document.getElementById("rank-by");
+    if (back) back.focus({ preventScroll: true });
+    return;
+  }
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Home" && e.key !== "End") return;
+  var inMenu = e.target.closest && Boolean(e.target.closest("#rank-menu"));
+  var onTrigger = !inMenu && e.target.closest && Boolean(e.target.closest("#rank-by"));
+  if (!onTrigger && !inMenu) return;
+  e.preventDefault();
+  var cur = inMenu ? e.target.closest("[data-id]").getAttribute("data-id") : state.rankBy, i = RANK_METRICS.indexOf(cur), n = RANK_METRICS.length;
+  var to = state.rankMenu ? (e.key === "ArrowDown" ? RANK_METRICS[(i + 1) % n] : e.key === "ArrowUp" ? RANK_METRICS[(i + n - 1) % n] : e.key === "Home" ? RANK_METRICS[0] : RANK_METRICS[n - 1]) : cur;
+  state.focusSel = '#rank-menu [data-id="' + to + '"]';
+  state.rankMenu = true;
+  render();
+});
+/* Focus leaving the list for another control closes it; where the focus was headed stays reachable. */
+document.addEventListener("focusout", function (e) {
+  var to = e.relatedTarget;
+  if (state.rankMenu && to && !to.closest("#rank-menu") && !to.closest("#rank-by")) closeRankMenu();
+});
+/* The browser's own chrome or another window taking the focus takes it away from the list too. */
+window.addEventListener("blur", function () { if (state.rankMenu) closeRankMenu(); });
 
 /* Tooltips for the icon rail: one fixed layer, shown on hover and on keyboard focus. */
 var tip = document.getElementById("tip");
