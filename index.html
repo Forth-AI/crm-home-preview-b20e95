@@ -16,6 +16,7 @@
   --wb-you-ink:#10181A; --wb-muted:#5F696C; --wb-line:#E3E6E8; --wb-selected:#ECEFF1;
   --wb-band:#F2F4F5; --wb-canvas:#F6F7F8; --wb-done-ink:#0B6E30; --wb-danger-ink:#B42318;
   --wb-ai-ink:#2e5551; --wb-ai-tint:#eefaf8; --wb-ai-line:#b6d1cd;
+     
   --border:#e5e5e5; --black:#000000;
   --radius:10px; --radius-md:8px; --radius-sm:6px; --radius-xl:14px; --radius-full:999px;
   --font-geist-sans:"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -149,16 +150,16 @@ svg{display:block;flex:none}
 .nav-row.is-static{cursor:default}
 .nav-row.is-static:hover{background:none}
 .stage-col{flex:1;min-width:0;display:flex;flex-direction:column}
-.topbar{display:flex;align-items:center;gap:var(--space-2);height:56px;padding:0 var(--space-4);border-bottom:1px solid var(--wb-line)}
+/* From 1024 px the stage starts with the page itself, as the product does; the bar exists for the phone menu. */
+.topbar{display:none;align-items:center;gap:var(--space-2);height:56px;padding:0 var(--space-4);border-bottom:1px solid var(--wb-line)}
 .topbar .icon-btn{display:none}
-.cmd{display:inline-flex;align-items:center;gap:var(--space-2);height:36px;min-width:240px;padding:0 var(--space-3);border:1px solid var(--wb-line);border-radius:var(--radius-md);color:var(--wb-muted);font-size:var(--type-body);text-align:left}
-.cmd:hover{background:var(--muted);color:var(--wb-you-ink)}
-.cmd kbd{margin-left:auto;font-family:var(--font-geist-sans);font-size:var(--type-caption)}
-.content{flex:1;min-width:0;padding:var(--space-6)}
+.content{flex:1;min-width:0;padding:var(--space-6);padding-bottom:calc(var(--space-16) + var(--space-10))}
 .sheet-scrim{display:none;position:absolute;inset:0;z-index:40;background:color-mix(in oklch,var(--black) 50%,transparent);animation:fade-in var(--dur-state) var(--ease)}
 .sheet{display:none;position:absolute;z-index:50;top:0;left:0;bottom:0;flex-direction:column;width:min(20rem,calc(100% - 16px));border-right:1px solid var(--wb-line);background:var(--sidebar);animation:slide-in var(--dur-enter) var(--ease)}
 @keyframes slide-in{from{transform:translateX(-16px);opacity:0}to{transform:none;opacity:1}}
 .sheet-head{display:flex;align-items:center;gap:var(--space-2);height:64px;padding:0 var(--space-4);border-bottom:1px solid var(--wb-line)}
+/* Search is one icon at the top-right of the navigation: on the panel's title row, in the Sheet's header on a phone. */
+.panel-head .search-btn,.sheet-head .search-btn{flex:none;margin-left:auto}
 .sheet-body{flex:1;min-height:0;padding:var(--space-2);overflow-y:auto}
 .sheet-foot{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-3);border-top:1px solid var(--wb-line)}
 
@@ -329,7 +330,7 @@ svg{display:block;flex:none}
 .win-close{position:absolute;top:var(--space-4);right:var(--space-4);display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--radius-md);color:var(--wb-muted)}
 .win-close:hover{background:var(--muted);color:var(--wb-you-ink)}
 /* Fixed to the viewport: on a phone the page is taller than the screen, and a confirmation at the foot of the document would not be seen. */
-.toast{position:fixed;right:16px;bottom:16px;z-index:90;pointer-events:none;display:flex;align-items:center;gap:var(--space-2);max-width:min(24rem,calc(100% - 32px));padding:var(--space-3) var(--space-4);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);box-shadow:0 8px 24px color-mix(in oklch,var(--wb-you-ink) 14%,transparent);font-size:var(--type-body);animation:rise-soft var(--dur-enter) var(--ease)}
+.toast{position:fixed;right:24px;bottom:16px;z-index:90;pointer-events:none;display:flex;align-items:center;gap:var(--space-2);max-width:min(24rem,calc(100% - 32px));padding:var(--space-3) var(--space-4);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);box-shadow:0 8px 24px color-mix(in oklch,var(--wb-you-ink) 14%,transparent);font-size:var(--type-body);animation:rise-soft var(--dur-enter) var(--ease)}
 .toast svg{color:var(--wb-done-ink)}
 .toast.is-leaving{opacity:0;transition:opacity var(--dur-state) var(--ease)}
 @keyframes rise-soft{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -364,6 +365,7 @@ svg{display:block;flex:none}
 /* ── Below 1024 px the product hides its rail and panel behind a Sheet (the `lg` breakpoint) ── */
 @container stage (max-width:1023px){
   .nav{display:none}
+  .topbar{display:flex}
   .topbar .icon-btn{display:flex}
   .sheet.is-open{display:flex}
   .sheet-scrim.is-open{display:block}
@@ -509,11 +511,6 @@ svg{display:block;flex:none}
 .savebar{position:fixed;z-index:30;bottom:var(--space-4);display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);padding:var(--space-3) var(--space-4);border:1px solid var(--border);border-radius:var(--radius);background:var(--popover);box-shadow:0 8px 24px color-mix(in oklch,var(--wb-you-ink) 14%,transparent);animation:rise-soft var(--dur-enter) var(--ease)}
 .savebar p{flex:1 1 12rem;min-width:0;font-size:var(--type-body);color:var(--wb-you-ink)}
 .savebar [role=alert]{color:var(--wb-danger-ink)}
-/* A broadcast on Home: one calm line, the level marked on its word only. */
-.banner{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);padding:var(--space-3) var(--space-4);border:1px solid var(--wb-line);border-radius:var(--radius);background:var(--background)}
-.banner>svg{color:var(--wb-muted)}
-.banner-text{flex:1 1 16rem;min-width:0;font-size:var(--type-body);line-height:1.5;color:var(--wb-you-ink)}
-.banner-text .level{margin-right:var(--space-2)}
 /* Management tables stack like the people table does; the targets grid keeps its columns and scrolls. */
 @container stage (max-width:639px){
   .table.mg:not(.act) tbody tr{display:flex;flex-direction:column;padding:var(--space-3) 0;border-top:1px solid var(--wb-line)}
@@ -542,6 +539,60 @@ svg{display:block;flex:none}
   .cell.is-wide{width:100%}
   .savebar{bottom:var(--space-3)}
 }
+/* ── Personal Assistant: floating at the bottom right ──
+   The launcher is the product's own (a 38 px bubble in a 44 px target, one dot when something waits). On Home it
+   says one thing worth attention in a note above itself; the note and the window the launcher opens are one card. */
+.pa{position:fixed;z-index:60;right:24px;bottom:24px;display:flex;flex-direction:column;align-items:flex-end;gap:var(--space-3);--pa-max:calc(100vw - 3rem);--pa-lift:0px}
+.pa-launch{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--radius-full);color:var(--wb-muted);transition:color var(--dur-fast) var(--ease)}
+.pa-launch:hover,.pa-launch[aria-expanded=true]{color:var(--primary)}
+.pa-launch .bubble{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--card);box-shadow:0 1px 2px color-mix(in oklch,var(--wb-you-ink) 8%,transparent)}
+.pa-launch .dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:var(--radius-full);background:var(--primary);box-shadow:0 0 0 2px var(--background)}
+.pa-note,.pa-win{border:1px solid var(--border);border-radius:var(--radius);background:var(--popover);color:var(--wb-you-ink);box-shadow:0 16px 48px color-mix(in oklch,var(--wb-you-ink) 14%,transparent);animation:pa-in var(--dur-enter) var(--ease)}
+@keyframes pa-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.pa-note{display:flex;flex-direction:column;gap:var(--space-3);width:min(21rem,var(--pa-max));padding:var(--space-4)}
+/* On a phone the assistant starts with one line above the launcher; the note opens when the line is touched. */
+.pa-row{display:flex;align-items:center;gap:var(--space-2);max-width:var(--pa-max)}
+.pa-hint{display:flex;flex:none;align-items:center;gap:var(--space-2);min-width:0;max-width:calc(var(--pa-max) - 52px);height:44px;padding:0 var(--space-3) 0 var(--space-2);border:1px solid var(--border);border-radius:var(--radius-full);background:var(--popover);color:var(--wb-you-ink);box-shadow:0 8px 24px color-mix(in oklch,var(--wb-you-ink) 12%,transparent);font-size:var(--type-body);text-align:left;white-space:nowrap;animation:pa-in var(--dur-enter) var(--ease);transition:background-color var(--dur-fast) var(--ease)}
+.pa-hint:hover{background:var(--muted)}
+.pa-hint-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pa-hint .pa-face{width:24px;height:24px}
+.pa-hint .level{margin-right:var(--space-1);font-weight:600}
+.pa-hint .level.is-warn{color:var(--wb-danger-ink)}
+.pa-head{display:flex;align-items:flex-start;gap:var(--space-2)}
+.pa-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--space-1);padding-top:var(--space-1)}
+.pa-sentence{font-size:var(--type-body);line-height:1.5;color:var(--wb-you-ink);overflow-wrap:anywhere;text-wrap:pretty}
+.pa-label{font-size:var(--type-label);line-height:1.5;color:var(--wb-muted);text-wrap:pretty}
+/* A detail is a sentence, so it keeps the body size; the grey alone makes it secondary. */
+.pa-more{font-size:var(--type-body);line-height:1.5;color:var(--wb-muted);text-wrap:pretty}
+.pa-sentence .level{margin-right:var(--space-1);font-weight:600}
+.pa-sentence .level.is-warn{color:var(--wb-danger-ink)}
+.pa-top{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-3);border-radius:var(--radius-md);background:var(--muted)}
+.pa-eyebrow{font-size:var(--type-caption);line-height:1.5;color:var(--wb-muted)}
+.pa-top p{font-size:var(--type-label);line-height:1.5;color:var(--wb-you-ink);text-wrap:pretty}
+.pa-top strong{font-weight:500}
+.pa-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--space-1);padding-top:var(--space-1)}
+.pa-btn{display:inline-flex;align-items:center;gap:var(--space-1);height:28px;padding:0 var(--space-3);border-radius:var(--radius-md);font-size:var(--type-label);color:var(--wb-muted);transition:background-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
+.pa-btn:hover{background:var(--muted);color:var(--wb-you-ink)}
+.pa-btn-primary{background:var(--primary);color:var(--primary-foreground);font-weight:500}
+.pa-btn-primary:hover{background:color-mix(in oklch,var(--primary) 88%,black);color:var(--primary-foreground)}
+.pa-win{display:flex;flex-direction:column;width:min(24rem,var(--pa-max));max-height:min(calc(100vh - 160px - var(--pa-lift)),660px)}
+.pa-win-head{display:flex;flex:none;align-items:center;gap:var(--space-2);height:56px;padding:0 var(--space-3) 0 var(--space-4);border-bottom:1px solid var(--wb-line)}
+.pa-win-head h2{flex:1;min-width:0;font-size:var(--type-body);font-weight:500}
+.pa-win-scroll{position:relative;display:flex;flex:1;min-height:0}
+/* Under the last line while the list has more below: the cue that it scrolls. */
+.pa-win-scroll::after{content:"";position:absolute;right:0;bottom:0;left:0;height:24px;background:linear-gradient(to bottom,transparent,var(--popover));opacity:0;pointer-events:none;transition:opacity var(--dur-state) var(--ease)}
+.pa-win-scroll.has-more::after{opacity:1}
+.pa-win-body{flex:1;min-width:0;overflow-y:auto;padding:var(--space-4);scrollbar-width:thin;scrollbar-color:var(--wb-muted) transparent}
+.pa-group{display:flex;flex-direction:column;gap:var(--space-4)}
+.pa-group+.pa-group{margin-top:var(--space-5)}
+.pa-group>.pa-eyebrow{margin-bottom:calc(var(--space-4) - var(--space-3))}
+.pa-item{display:flex;flex-direction:column;gap:var(--space-2)}
+.pa-item .pa-text{padding-top:0}
+.pa-links{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4)}
+.pa-win-foot{flex:none;padding:var(--space-3) var(--space-4);border-top:1px solid var(--wb-line)}
+/* The assistant's own profile picture: the built-in Personal Assistant's, the first of the eight the product's
+   Assistants use (services/web/public/assets/assistant-avatars.png). */
+.pa-face{display:inline-block;flex:none;width:26px;height:26px;border-radius:var(--radius-full);background:var(--muted) url("data:image/webp;base64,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") 0 0/100% 100% no-repeat}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -565,6 +616,7 @@ svg{display:block;flex:none}
   <main class="stage" id="stage"></main>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
+<p class="sr-only" id="pa-live" role="status"></p>
 
 <script>
 (function () {
@@ -585,7 +637,7 @@ zh: {
   "sc.manager":"经理首页","sc.owner":"所有者首页",
   "sc.people":"按人查看","sc.log":"操作记录","sc.empty":"成员没有记录","sc.denied":"无权查看",
 
-  "n.rep":"销售登录后先看到两件事：目标进度和待办。业绩沿用「销售目标」和「我的业绩」的数字与用词；待办分 12 个模块，每个是「审核任务」里的一类任务，数字就是这类任务的待办数。团队排名可按已成交金额、新客户数量（所选周期内）或总客户数量（名下全部客户）来排。",
+  "n.rep":"销售登录后先看到两件事：目标进度和待办。业绩沿用「销售目标」和「我的业绩」的数字与用词；待办分 12 个模块，每个是「审核任务」里的一类任务，数字就是这类任务的待办数。团队排名可按已成交金额、新客户数量（所选周期内）或总客户数量（名下全部客户）来排。右下角的个人助手会在首页加载完后说一件最值得留意的事，见「个人助手」一组场景。",
   "n.noTarget":"目标按季度在「设置 › 销售目标」里设置，月目标和年度目标由季度目标分摊、相加。未设置时不显示目标和进度，与「我的业绩」一致。",
   "n.cleared":"某一类没有待办时数字显示 0。全部处理完后模块保持原位，首页结构不变。",
   "n.loading":"目标和待办各自加载、各自失败，互不牵连。骨架与实际布局一致，数据到了原位替换。",
@@ -628,7 +680,7 @@ zh: {
   "rank.title":"团队排名","rank.by":"按","rank.metricLabel":"排名依据","rank.m.won":"已成交金额","rank.m.new":"新客户数量","rank.m.total":"总客户数量","rank.people":"{n} 人","rank.pos":"#","rank.person":"销售","rank.won":"已成交","rank.new":"新客户数","rank.total":"客户数","rank.of":"为目标","rank.you":"你","rank.notSet":"未设置",
   "rank.all":"查看全部 {n} 人","rank.top":"只看前 {n} 人","rank.gap":"中间 {n} 人",
   "g.noTarget.month":"这个月还没有目标。","g.noTarget.quarter":"这个季度还没有目标。","g.noTarget.year":"今年还没有目标。",
-  "g.noTargetBody":"管理员还没有在「设置 › 销售目标」里设置。未设置时不显示目标和进度。",
+  "g.noTargetBody":"经理还没设好目标，请留意目标和进度更新。","g.noTargetOwn":"管理员还没有在「设置 › 销售目标」里设置。未设置时不显示目标和进度。",
   "g.setTargets":"设置销售目标","g.loadError":"销售目标加载失败。","g.hidden":"团队里只有你一位销售时不显示排名。",
 
   "t.title":"待办","t.total":"{n} 项","t.noneAll":"没有分配给你的待办。",
@@ -713,7 +765,9 @@ zh: {
   "lbl.last":"最近操作","lbl.days":"活跃","lbl.ops":"操作","lbl.watch":"需要关注",
 
   "g.manage":"管理页面",
-  "sc.mOverview":"团队概览","sc.mPerson":"成员概况","sc.mGoals":"销售目标","sc.mGoalsMgr":"销售目标 · 经理","sc.mRules":"待办规则","sc.mLists":"重点客户名单","sc.mWarns":"预警规则","sc.mCast":"广播","sc.mReports":"工作报表","sc.mReport":"阅读周报","sc.repCast":"首页 · 收到广播",
+  "sc.mOverview":"团队概览","sc.mPerson":"成员概况","sc.mGoals":"销售目标","sc.mGoalsMgr":"销售目标 · 经理","sc.mRules":"待办规则","sc.mLists":"重点客户名单","sc.mWarns":"预警规则","sc.mCast":"广播","sc.mReports":"工作报表","sc.mReport":"阅读周报",
+  "g.pa":"个人助理",
+  "sc.paMsg":"首页 · 助手带来消息","sc.paPile":"首页 · 待办堆积","sc.paCheer":"首页 · 超过目标","sc.paOpen":"首页 · 助手的全部事项","sc.paMgr":"经理首页 · 助手的全部事项","sc.paOwner":"所有者首页 · 助手开口","sc.paQuiet":"首页 · 没有新消息",
   "n.mOverview":"每位成员一行。健康状态按逾期跟进加沉默客户的数量分档：0 个是健康，1–2 个是观察，3 个及以上是有风险，没有未结业务的是无业务。每行只有一个操作：所有者进操作记录，经理提醒两天以上没有活动的人。点名字看这个人的概况。",
   "n.mPerson":"成员概况：所选周期的数字和最近活动。所有者可以从这里进操作记录，也可以提醒两天以上没有活动的人。",
   "n.mGoals":"每位销售的六项目标按季度设置，用词和校验与产品「设置 › 销售目标」相同。保存后，首页的目标、排名和团队概览跟着变。下面是各阶段的成交概率。",
@@ -724,7 +778,13 @@ zh: {
   "n.mCast":"广播由管理者手写：发给谁、什么级别、出现在哪里。发送后，收件人的首页顶部出现最新一条还没看过的广播，见场景「首页 · 收到广播」。",
   "n.mReports":"团队的周报和月报在一个地方看。点已交的读内容、写评语；没交的可以催交，催交是一条只发给这个人的广播。",
   "n.mReport":"周报内容：业绩数字、本周小结、下周计划。经理可以写评语。",
-  "n.repCast":"首页顶部是最新一条还没看过的广播。级别只标在「警告」这个词上。",
+  "n.paMsg":"个人助理浮在右下角，首页加载完后说一件最值得留意的事：每次回到首页最多说一件，其余在浮标后等你点开。这里是一条还没读的管理消息，正文就在卡片里，「知道了」表示读过，有相关待办时可以直接过去。首页顶部的广播横条由它代替。手机上先只说一行，点一下才展开成这张卡片。",
+  "n.paPile":"待办堆积时说一个事实和从哪里开始：逾期的总数、最多的一类、「先看这个」的那一条。数字用灰色。「去处理」打开这一类的已逾期页；「稍后提醒」和「知道了」都只要点一下。",
+  "n.paCheer":"超过目标时道贺一次：一句事实，点「知道了」就好。好消息单独说；这个场景里待办的事今天已经说过，所以先说好消息。",
+  "n.paOpen":"点浮标打开全部事项：需要你留意的在前，好消息在后；打开后浮标上的圆点消失。点外面或按 Esc 收起。",
+  "n.paMgr":"经理和所有者听到的是团队的事：还没交的报表、最需要帮助的人、谁达成了目标，再加上发给自己的消息和自己名下的待办。",
+  "n.paOwner":"所有者的首页上，助手先说今天截止的周报：还有几份没交。",
+  "n.paQuiet":"没有值得说的，就不说：浮标上没有圆点，打开后是一句安静的话。你滚动页面或点到别处时，助手的话会收起；在列表、记录和管理页面上，它只等你点开。",
   "n.manage":"管理页面：团队概览、销售目标、待办规则、预警广播、工作报表。从左侧导航进入。",
   "nv.manage":"管理","nv.goals":"销售目标","nv.rules":"待办规则","nv.warns":"预警广播","nv.reports":"工作报表",
   "m.quarter":"季度","m.week":"周","m.month":"月","m.prev":"上一个","m.next":"下一个","m.action":"操作",
@@ -789,6 +849,13 @@ zh: {
   "rp.planGeneric.weekly":"跟进本周报过价的客户。","rp.planGeneric.monthly":"跟进本月报过价的客户。",
   "rp.comment":"经理评语","rp.noComment":"还没有评语。","rp.writeComment":"写评语","rp.commentPlaceholder":"写给{name}的话","rp.saveComment":"保存评语","rp.commentToast":"已保存评语。",
   "rp.notIn":"{name}的{report}还没有交。",
+  "pa.name":"个人助理","pa.launch":"打开个人助理","pa.launchOne":"打开个人助理，有 1 项要告诉你","pa.launchWith":"打开个人助理，有 {n} 项要告诉你",
+  "pa.from.owner":"所有者 {name} · {when}","pa.from.manager":"经理 {name} · {when}",
+  "pa.pileOne":"有 1 项待办已逾期。","pa.pile":"有 {n} 项待办已逾期。","pa.pileIn":"其中 {n} 项在「{kind}」里。","pa.pileWait":"其中 {n} 项在「{kind}」里，客户已经等了超过 12 小时。","pa.pileQuiet":"其中 {n} 项在「{kind}」里，这些客户已经两个月没有联系。",
+  "pa.startHere":"先看这个","pa.goList":"去处理","pa.later":"稍后提醒","pa.laterToast":"我会在你的工作时间内再次提醒你。","pa.laterSet":"已设为稍后提醒。",
+  "pa.cheerWon":"你超过了本月的成交金额目标。","pa.cheerOther":"{names}超过了本月的成交金额目标。","pa.cheerOtherOne":"{names}超过了本月的成交金额目标。","pa.cheerDetail":"已成交 {won}，目标 {target}，这个月还有 {days}\u00a0天。","pa.rank":"看排名",
+  "pa.reportsOne":"还有 1 份{report}没交。","pa.reports":"还有 {n} 份{report}没交。","pa.reportsDue":"今天 {time} 前截止。","pa.goReports":"去看报表","pa.goTeam":"看团队概览",
+  "pa.group.ask":"需要你留意","pa.group.news":"好消息","pa.quiet":"自你上次查看以来没有新变化。","pa.quietMore":"我会继续盯着，有值得说的再告诉你。","pa.talk":"和助理对话",
   "rp.urge":"催交","rp.urgeText.waiting":"{name}，{report}还没有交，请在{due}提交。","rp.urgeText.missing":"{name}，{report}还没有交，请今天补交。","rp.urgedToast":"已提醒{name}提交{report}。",
 },
 en: {
@@ -801,7 +868,7 @@ en: {
   "sc.manager":"Manager Home","sc.owner":"Owner Home",
   "sc.people":"By person","sc.log":"Operation log","sc.empty":"No operations yet","sc.denied":"Not allowed",
 
-  "n.rep":"A rep opens Home to two things: progress against target, and what is waiting. The figures and words come from Sales targets and My performance. To-dos sit in 12 modules; each is one kind of task on Review Tasks, counted as such. The team ranking can be ordered by revenue won, by new customers (in the picked period) or by total customers (everyone in the seller's book).",
+  "n.rep":"A rep opens Home to two things: progress against target, and what is waiting. The figures and words come from Sales targets and My performance. To-dos sit in 12 modules; each is one kind of task on Review Tasks, counted as such. The team ranking can be ordered by revenue won, by new customers (in the picked period) or by total customers (everyone in the seller's book). Once Home has loaded, the Personal Assistant at the bottom right says one thing worth attention; see its group of scenes.",
   "n.noTarget":"Targets are set per quarter under Settings › Sales targets; month and year come from the quarter. With no target, no target or pace is shown — the same as My performance.",
   "n.cleared":"A module with nothing waiting reads 0. When everything is done the modules stay where they are, and Home keeps its shape.",
   "n.loading":"Targets and to-dos load and fail on their own. The skeleton matches the layout it fills.",
@@ -844,7 +911,7 @@ en: {
   "rank.title":"Team ranking","rank.by":"By","rank.metricLabel":"Rank by","rank.m.won":"Revenue won","rank.m.new":"New customers","rank.m.total":"Total customers","rank.people":"{n} sellers","rank.pos":"#","rank.person":"Seller","rank.won":"Won","rank.new":"New customers","rank.total":"Customers","rank.of":"Of target","rank.you":"You","rank.notSet":"Not set",
   "rank.all":"Show all {n}","rank.top":"Top {n} only","rank.gap":"{n} more",
   "g.noTarget.month":"No target is set for this month.","g.noTarget.quarter":"No target is set for this quarter.","g.noTarget.year":"No target is set for this year.",
-  "g.noTargetBody":"An admin has not set it under Settings › Sales targets. With no target, no target or pace is shown.",
+  "g.noTargetBody":"Your manager hasn't set the target yet. Watch for updates to your target and progress.","g.noTargetOwn":"An admin has not set it under Settings › Sales targets. With no target, no target or pace is shown.",
   "g.setTargets":"Set sales targets","g.loadError":"Sales targets didn't load.","g.hidden":"You are the only seller, so there is no ranking.",
 
   "t.title":"To-do","t.total":"{n} open","t.noneAll":"Nothing is assigned to you.",
@@ -929,7 +996,9 @@ en: {
   "lbl.last":"Last active","lbl.days":"Active","lbl.ops":"Operations","lbl.watch":"Needs a look",
 
   "g.manage":"Management pages",
-  "sc.mOverview":"Team overview","sc.mPerson":"Member overview","sc.mGoals":"Sales targets","sc.mGoalsMgr":"Sales targets · manager","sc.mRules":"To-do rules","sc.mLists":"Key accounts","sc.mWarns":"Warning rules","sc.mCast":"Broadcasts","sc.mReports":"Reports","sc.mReport":"Reading a weekly report","sc.repCast":"Home · broadcast received",
+  "sc.mOverview":"Team overview","sc.mPerson":"Member overview","sc.mGoals":"Sales targets","sc.mGoalsMgr":"Sales targets · manager","sc.mRules":"To-do rules","sc.mLists":"Key accounts","sc.mWarns":"Warning rules","sc.mCast":"Broadcasts","sc.mReports":"Reports","sc.mReport":"Reading a weekly report",
+  "g.pa":"Personal Assistant",
+  "sc.paMsg":"Home · the assistant brings a message","sc.paPile":"Home · to-dos stacking up","sc.paCheer":"Home · past the target","sc.paOpen":"Home · everything the assistant has","sc.paMgr":"Manager Home · everything the assistant has","sc.paOwner":"Owner Home · the assistant speaks","sc.paQuiet":"Home · nothing to say",
   "n.mOverview":"One row per seller. Health sorts by overdue follow-ups plus quiet customers: none is Healthy, 1–2 is Watch, 3 or more is At risk, and no open deal is No open deals. Each row has one action: an owner opens the operations, a manager nudges whoever has had no activity for two days or more. Click a name for that person's overview.",
   "n.mPerson":"A member's overview: the figures for the chosen period and when they were last active. An owner can open the operations from here and nudge whoever has had no activity for two days or more.",
   "n.mGoals":"Each seller's six targets are set by quarter, with the same words and checks as the product's Settings › Sales targets. Once saved, Home's targets, ranking and the team overview follow. Below is the win chance of each stage.",
@@ -940,7 +1009,13 @@ en: {
   "n.mCast":"A broadcast is written by management: who it goes to, its level, where it appears. Once sent, the newest one a seller has not seen waits at the top of their Home, see the scene Home · broadcast received.",
   "n.mReports":"The team's weekly and monthly reports in one place. Open one that is in to read it and comment; one that is not can be asked for, which is a broadcast to that person alone.",
   "n.mReport":"A weekly report: the figures, the week in short, next week's plan. A manager can comment.",
-  "n.repCast":"The top of Home holds the newest broadcast this seller has not seen. The level is marked on its word only.",
+  "n.paMsg":"The Personal Assistant floats at the bottom right and, once Home has loaded, says one thing worth attention: at most one each time Home is reached, the rest waiting behind the launcher. Here it is a message from management not yet read. The text is in the card, Got it marks it read, and a related to-do is one step away. It takes the place of the broadcast banner that used to sit at the top of Home. On a phone it starts with one line; touching it opens this card.",
+  "n.paPile":"When to-dos stack up it states one fact and where to start: how many are overdue, which list holds the most, and one row under Start here. The numbers stay grey. Open the list goes to that list's overdue tab; Remind me later and Got it are one click each.",
+  "n.paCheer":"A target passed is celebrated once, as one fact, and Got it is all it asks. Good news is said on its own; in this scene the to-dos were already mentioned today, so the good news comes first.",
+  "n.paOpen":"The launcher opens everything the assistant has: what needs you first, good news after. Opening it clears the dot. A click outside or Esc closes it.",
+  "n.paMgr":"A manager or an owner hears about the team: reports still to come in, who needs help, who reached a target, plus messages sent to them and their own to-dos.",
+  "n.paOwner":"On the owner's Home the assistant starts with this week's reports, due today: how many are still to come in.",
+  "n.paQuiet":"With nothing worth saying, it says nothing: no dot on the launcher and one quiet line when opened. Scrolling or clicking elsewhere sets its note aside; on lists, records and the management pages it waits to be opened.",
   "n.manage":"Management pages: team overview, sales targets, to-do rules, warnings and broadcasts, reports. They open from the navigation on the left.",
   "nv.manage":"Manage","nv.goals":"Sales targets","nv.rules":"To-do rules","nv.warns":"Warnings and broadcasts","nv.reports":"Reports",
   "m.quarter":"Quarter","m.week":"Week","m.month":"Month","m.prev":"Previous","m.next":"Next","m.action":"Action",
@@ -1005,6 +1080,13 @@ en: {
   "rp.planGeneric.weekly":"Follow up the customers quoted this week.","rp.planGeneric.monthly":"Follow up the customers quoted this month.",
   "rp.comment":"Manager's comment","rp.noComment":"No comment yet.","rp.writeComment":"Add a comment","rp.commentPlaceholder":"Write to {name}","rp.saveComment":"Save comment","rp.commentToast":"Comment saved.",
   "rp.notIn":"{name}'s {report} has not come in.",
+  "pa.name":"Personal Assistant","pa.launch":"Open Personal Assistant","pa.launchOne":"Open Personal Assistant: 1 thing to tell you","pa.launchWith":"Open Personal Assistant: {n} things to tell you",
+  "pa.from.owner":"{name}, the owner · {when}","pa.from.manager":"{name}, the manager · {when}",
+  "pa.pileOne":"One to-do is overdue.","pa.pile":"{n} to-dos are overdue.","pa.pileIn":"{n} of them are in {kind}.","pa.pileWait":"{n} of them are in {kind}; those customers have waited more than 12 hours.","pa.pileQuiet":"{n} of them are in {kind}; those customers have had no contact for two months.",
+  "pa.startHere":"Start here","pa.goList":"Open the list","pa.later":"Remind me later","pa.laterToast":"I will remind you again during your working hours.","pa.laterSet":"Set to remind you later.",
+  "pa.cheerWon":"You have passed this month's revenue target.","pa.cheerOther":"{names} have passed this month's revenue target.","pa.cheerOtherOne":"{names} has passed this month's revenue target.","pa.cheerDetail":"{won} won against a target of {target}, with {days}\u00a0days of the month left.","pa.rank":"See the ranking",
+  "pa.reportsOne":"One {report} is still to come in.","pa.reports":"{n} {report}s are still to come in.","pa.reportsDue":"They are due by {time} today.","pa.goReports":"Open reports","pa.goTeam":"Open team overview",
+  "pa.group.ask":"Worth your attention","pa.group.news":"Good news","pa.quiet":"Nothing has moved since you last looked.","pa.quietMore":"I will keep watching and say something when it is worth it.","pa.talk":"Talk to the assistant",
   "rp.urge":"Ask for it","rp.urgeText.waiting":"{name}, your {report} is not in yet. Please send it {due}.","rp.urgeText.missing":"{name}, your {report} is not in yet. Please send it today.","rp.urgedToast":"{name} has been asked to send their {report}.",
 }
 };
@@ -1111,7 +1193,8 @@ function icon(name, size) {
     bellRing: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/>',
     target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
     listChecks: '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
-    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>'
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'
   };
   return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || "") + "</svg>";
 }
@@ -1143,6 +1226,8 @@ var SELLERS = [
   { id: "zhou", zh: "周倩", en: "Zhou Qian", role: "rep",    target: [350000, 1050000, 4200000], won: [0, 0, 0], newCustomers: [0, 0, 0], customers: 6 }
 ];
 var PERIODS = ["month", "quarter", "year"];
+/* What each seller has won as the sample starts; a scene that moves a figure puts it back from here. */
+var WON0 = SELLERS.map(function (s) { return s.won.slice(); });
 var IDX = { month: 0, quarter: 1, year: 2 };
 /* How much of each period is gone at the sample "now". */
 var GONE = { month: 67, quarter: 55, year: 89 };
@@ -1557,8 +1642,9 @@ function mountSavebar() {
   var page = document.querySelector("#main .page");
   if (page) page.classList.toggle("has-bar", Boolean(html));
   bar = document.getElementById("savebar");
-  var tst = document.querySelector(".toast");
-  if (tst) tst.style.bottom = bar ? bar.offsetHeight + 28 + "px" : "";
+  /* Placed at once: an edit mounts the bar without a full render, and until the next one it would sit at the viewport's
+     left edge instead of over the foot of the page. */
+  placeOverlays();
 }
 function setField(field, value) {
   state.draft[field] = value;
@@ -1905,9 +1991,9 @@ function warnById(id) { for (var i = 0; i < WARNS.length; i += 1) if (WARNS[i].i
 var CAST_SEQ = 0;
 function sampleCasts() {
   return [
-    { id: "b1", level: "warn", to: "all", text: ["Nordic Light Expo 还有 14 天开展。还没发出邀请的客户，请在下周五前发完。", "Nordic Light Expo opens in 14 days. Please send the remaining invitations by next Friday."], rel: "show", chan: { home: true, mail: false, wecom: true }, at: [0, "08:30"], unread: ["lin", "wang", "sun"] },
-    { id: "b2", level: "notice", to: "all", text: ["本周周报请在周五 17:00 前提交。", "Please send this week's report by Friday 17:00."], rel: "weekly", chan: { home: true, mail: false, wecom: false }, at: [-3, "09:00"], unread: [] },
-    { id: "b3", level: "notice", to: ["chen", "zhang"], text: ["Meridian Retail 和 Falkenberg Bygg 的报价本周到期，请先跟进这两家。", "The quotes for Meridian Retail and Falkenberg Bygg expire this week. Please follow up with both first."], rel: "quote", chan: { home: true, mail: true, wecom: false }, at: [-4, "10:20"], unread: [] }
+    { id: "b1", by: "xu", level: "warn", to: "all", text: ["Nordic Light Expo 还有 14 天开展。还没发出邀请的客户，请在下周五前发完。", "Nordic Light Expo opens in 14 days. Please send the remaining invitations by next Friday."], rel: "show", chan: { home: true, mail: false, wecom: true }, at: [0, "08:30"], unread: ["lin", "wang", "sun"] },
+    { id: "b2", by: "wang", level: "notice", to: "all", text: ["本周周报请在周五 17:00 前提交。", "Please send this week's report by Friday 17:00."], rel: "weekly", chan: { home: true, mail: false, wecom: false }, at: [-3, "09:00"], unread: [] },
+    { id: "b3", by: "wang", level: "notice", to: ["chen", "zhang"], text: ["Meridian Retail 和 Falkenberg Bygg 的报价本周到期，请先跟进这两家。", "The quotes for Meridian Retail and Falkenberg Bygg expire this week. Please follow up with both first."], rel: "quote", chan: { home: true, mail: true, wecom: false }, at: [-4, "10:20"], unread: [] }
   ];
 }
 function castSize(b) { return b.to === "all" ? SELLERS.length : b.to.length; }
@@ -1980,7 +2066,7 @@ function sendCast() {
   else if (b.to === "some" && !to.length) err = T("wa.err.people");
   else if (!CHAN_KEYS.some(function (k) { return b.chan[k]; })) err = T("wa.err.chan");
   if (err) { b.err = err; state.focusSel = '[data-field="bc|text"]'; return false; }
-  state.sent.unshift({ id: "c" + (CAST_SEQ += 1), level: b.level, to: to, text: text0.trim(), rel: b.rel, chan: { home: b.chan.home, mail: b.chan.mail, wecom: b.chan.wecom }, at: [0, "09:12"], unread: to === "all" ? SELLERS.map(function (s) { return s.id; }) : to.slice() });
+  state.sent.unshift({ id: "c" + (CAST_SEQ += 1), by: me().id, level: b.level, to: to, text: text0.trim(), rel: b.rel, chan: { home: b.chan.home, mail: b.chan.mail, wecom: b.chan.wecom }, at: [0, "09:12"], unread: to === "all" ? SELLERS.map(function (s) { return s.id; }) : to.slice() });
   state.draft["bc|text"] = "";
   state.mwin = null;
   state.winLeaving = true;
@@ -1988,23 +2074,250 @@ function sendCast() {
   state.focusSel = "#page-title";
   return true;
 }
-/* The newest broadcast this seller has not seen that appears on Home. */
-function castForMe() {
-  if (state.role === "owner") return null;
-  for (var i = 0; i < state.sent.length; i += 1) {
-    var b = state.sent[i];
-    if (b.chan.home && (b.to === "all" || b.to.indexOf(me().id) >= 0) && b.unread.indexOf(me().id) >= 0) return b;
+/* ── Personal Assistant ──
+   The product's floating launcher (components/assistant/assistant-launcher.tsx) and its proactive note
+   (proactive-note.tsx), at the bottom right of every page. On Home, once the page has loaded, the assistant says
+   one thing worth attention: a message from management not yet read, to-dos piling up, a target passed; a manager
+   or an owner also hears about the team's reports and who needs help. The launcher opens everything it has.
+   It speaks once each time Home is reached and steps aside when the user does anything else; what it did not say
+   waits behind its dot, and after that only something that happened is spoken: a message from a person, a target
+   passed. On every other page it waits to be opened. */
+function paStore() {
+  if (!state.pa) state.pa = { told: {}, seen: {}, heard: {}, later: {}, open: false, note: null, arrived: false, expanded: false };
+  return state.pa;
+}
+/* Who wrote a broadcast: a seller, or the owner, who does not sell. */
+function castBy(b) {
+  var s = b.by ? sellerById(b.by) : null;
+  return s ? { name: sellerName(s), role: s.role } : { name: state.locale === "zh" ? ME.owner.zh : ME.owner.en, role: "owner" };
+}
+/* The broadcasts that appear on Home and that this seller has not seen, newest first. */
+function castsForMe() {
+  var out = [];
+  if (state.role === "owner") return out;
+  state.sent.forEach(function (b) {
+    if (b.chan.home && (b.to === "all" || b.to.indexOf(me().id) >= 0) && b.unread.indexOf(me().id) >= 0) out.push(b);
+  });
+  return out;
+}
+/* A list's overdue rows in Review's order: Urgent first, then the most overdue. */
+function paLateRows(q) {
+  return listParts(q).open.filter(function (r) { return isLate(q, r); }).sort(function (a, b) { return (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || dueKey(q, a) - dueKey(q, b); });
+}
+/* Everything the assistant has for the signed-in person now, most worth attention first. A message from a person
+   comes before the to-do pile, and good news is its own item, said on its own. */
+function paItems() {
+  var list = [], role = state.role, own = sellerById(me().id);
+  castsForMe().forEach(function (b) {
+    var by = castBy(b), q = b.rel ? queueById(b.rel) : null;
+    list.push({ key: "msg|" + b.id, kind: "msg", group: "ask", label: T("pa.from." + by.role, { name: by.name, when: momentWord(b.at) }), text: text(b.text), level: b.level,
+      link: q ? { label: T("wa.seeTodo", { name: T("q." + q.id) }), act: "open-queue", id: q.id } : null });
+  });
+  if (role !== "rep") {
+    /* This week's reports, due today, that have not come in; and who needs help, in the team overview's words. */
+    var waiting = 0, names;
+    SELLERS.forEach(function (s) { if (reportState("weekly", 0, s) === "waiting") waiting += 1; });
+    if (waiting) list.push({ key: "reports|weekly|0", kind: "plain", group: "ask", intro: T(waiting === 1 ? "pa.reportsOne" : "pa.reports", { n: waiting, report: T("rp.reportName.weekly") }), detail: T("pa.reportsDue", { time: "17:00" }),
+      link: { label: T("pa.goReports"), act: "manage-open", id: "reports" } });
+    if (overviewRows().some(function (r) { return r.health === "risk"; })) {
+      names = overviewRows().filter(function (r) { return r.watch.n > 0; }).sort(function (a, b) { return b.watch.n - a.watch.n; }).slice(0, 3).map(function (r) { return sellerName(r.s); });
+      list.push({ key: "team|" + state.period, kind: "plain", group: "ask", intro: T("ov.help." + state.period, { names: names.join(state.locale === "zh" ? "、" : ", ") }), detail: T("ov.helpSource"), link: { label: T("pa.goTeam"), act: "manage-open", id: "overview" } });
+    }
   }
-  return null;
+  if (own && state.load.tasks === "ready" && !state.cleared) {
+    /* The overdue to-dos on this person's Home, and the list that holds the most of them. */
+    var late = 0, most = null, n;
+    homeQueues().forEach(function (q) { n = queueCounts(q).late; late += n; if (n && (!most || n > most.n)) most = { q: q, n: n }; });
+    if (late) {
+      var first = paLateRows(most.q)[0];
+      list.push({ key: "pile|" + late, kind: "top", group: "ask", intro: T(late === 1 ? "pa.pileOne" : "pa.pile", { n: late }),
+        detail: T(most.q.hours ? "pa.pileWait" : most.q.id === "silent" ? "pa.pileQuiet" : "pa.pileIn", { n: most.n, kind: T("q." + most.q.id) }),
+        top: first ? { name: text(first.a), title: rowTitle(most.q, first) } : null,
+        link: { label: T("pa.goList"), act: "open-queue", id: most.q.id, tab: "overdue" } });
+    }
+  }
+  /* Passing this month's revenue target is said once, as good news: the person's own and, for a manager or an
+     owner, the sellers who passed. */
+  var days = new Date(NOW.getFullYear(), NOW.getMonth() + 1, 0).getDate() - NOW.getDate(), passed = [];
+  function passedTarget(s) { return s.target[0] > 0 && s.won[0] >= s.target[0]; }
+  function wonDetail(s) { return T("pa.cheerDetail", { won: money(s.won[0]), target: money(s.target[0]), days: days }); }
+  if (own && passedTarget(own)) list.push({ key: "cheer|" + own.id, kind: "plain", group: "news", intro: T("pa.cheerWon"), detail: wonDetail(own), link: { label: T("pa.rank"), act: "pa-rank" } });
+  if (role !== "rep") {
+    SELLERS.forEach(function (s) { if (s !== own && passedTarget(s)) passed.push(s); });
+    if (passed.length) list.push({ key: "cheer|team", kind: "plain", group: "news", intro: T(passed.length === 1 ? "pa.cheerOtherOne" : "pa.cheerOther", { names: passed.slice(0, 3).map(function (s) { return sellerName(s); }).join(state.locale === "zh" ? "、" : ", ") }),
+      detail: passed.length === 1 ? wonDetail(passed[0]) : null, link: { label: T("pa.goTeam"), act: "manage-open", id: "overview" } });
+  }
+  return list;
 }
-function bannerHtml() {
-  var b = castForMe();
-  if (!b) return "";
-  var q = b.rel ? queueById(b.rel) : null;
-  return '<div class="banner" data-od-id="banner">' + icon(q ? q.icon : "megaphone", 18) + '<p class="banner-text"><strong class="level' + (b.level === "warn" ? " is-warn" : "") + '">' + esc(T("wa.level." + b.level)) + "</strong>" + esc(text(b.text)) + "</p>" +
-    (q ? '<button type="button" class="btn-word" data-act="open-queue" data-id="' + q.id + '">' + esc(T("wa.seeTodo", { name: T("q." + q.id) })) + "</button>" : "") +
-    '<button type="button" class="btn btn-quiet" data-act="bc-read" data-id="' + b.id + '">' + esc(T("wa.gotIt")) + "</button></div>";
+/* What is still open for this person. */
+function paList() { var p = paStore(); return paItems().filter(function (it) { return !p.told[it.key]; }); }
+/* What the launcher's dot stands for: something not shown yet, and a message from a person until it is read. */
+function paUnseen() {
+  var p = paStore();
+  return paItems().filter(function (it) { return !p.told[it.key] && (!p.seen[it.key] || it.kind === "msg"); });
 }
+/* The note waits for Home to have loaded and for nothing else to be open. */
+function paSettled() {
+  return state.view === "home" && state.win === null && !state.mwin && !state.sheet && state.load.goal === "ready" && state.load.tasks === "ready";
+}
+/* Brings the note in step with the page. On arriving on Home the first thing worth attention is said once, and
+   whatever exists by then has been heard. After that the assistant speaks only for something that happened since,
+   a message from a person or a target passed, and never again for the standing to-do pile. */
+function paSync() {
+  var p = state.pa, items, i, it;
+  if (!p) return;
+  if (p.note && (p.open || !paSettled())) p.note = null;
+  if (p.open || !paSettled()) return;
+  items = paList();
+  if (p.note && (!items.some(function (x) { return x.key === p.note; }) || p.later[p.note])) p.note = null;
+  for (i = 0; !p.note && i < items.length; i += 1) {
+    it = items[i];
+    if (p.seen[it.key] || p.heard[it.key] || p.later[it.key] || (p.arrived && it.kind !== "msg" && it.group !== "news")) continue;
+    p.note = it.key;
+    p.seen[it.key] = true;
+    p.expanded = false;
+  }
+  items.forEach(function (x) { p.heard[x.key] = true; });
+  p.arrived = true;
+}
+/* The note on screen, if there is one. */
+function paNoteItem() {
+  var key = state.pa && state.pa.note;
+  return key ? paItems().filter(function (it) { return it.key === key; })[0] || null : null;
+}
+/* The assistant's profile picture, in the note's head, the window's head and the phone's line. */
+function faceHtml() { return '<span class="pa-face" aria-hidden="true"></span>'; }
+/* The way into the record or the list an item is about; pressing it settles the item. */
+function paLink(it, big) {
+  if (!it.link) return "";
+  return '<button type="button" class="' + (big ? "pa-btn pa-btn-primary" : "btn-word") + '" data-act="' + it.link.act + '" data-id="' + it.link.id + '"' + (it.link.tab ? ' data-tab="' + it.link.tab + '"' : "") + ' data-pa="' + it.key + '">' + esc(it.link.label) + icon("chevronRight", big ? 14 : 16) + "</button>";
+}
+/* Who sent it and its text, or a sentence with the detail under it. */
+function paWords(it, withLink) {
+  /* In the window the way in follows the words on the same line, so the list stays short. */
+  var link = withLink && it.link && !it.top ? " " + paLink(it, false) : "";
+  return it.kind === "msg"
+    ? '<p class="pa-label">' + esc(it.label) + '</p><p class="pa-sentence"><span class="level' + (it.level === "warn" ? " is-warn" : "") + '">' + esc(T("wa.level." + it.level)) + "</span> " + esc(it.text) + link + "</p>"
+    : '<p class="pa-sentence">' + esc(it.intro) + "</p>" + (it.detail || link ? '<p class="pa-more">' + esc(it.detail || "") + link + "</p>" : "");
+}
+function paTopHtml(it) {
+  return it.top ? '<div class="pa-top"><span class="pa-eyebrow">' + esc(T("pa.startHere")) + '</span><p><strong>' + esc(it.top.name) + "</strong> — " + esc(it.top.title) + "</p></div>" : "";
+}
+/* A phone's stage is narrower than 640 px. */
+function paNarrow() { var st = document.getElementById("stage"); return Boolean(st) && st.clientWidth < 640; }
+function paHintHtml(it) {
+  var msg = it.kind === "msg", full = msg ? it.label + " " + it.text : it.intro + (it.detail ? " " + it.detail : "");
+  return '<button type="button" class="pa-hint" data-act="pa-expand" aria-label="' + esc(full) + '">' + faceHtml() + '<span class="pa-hint-text">' + (msg ? esc(it.label.split(" · ")[0]) + ' <span class="level' + (it.level === "warn" ? " is-warn" : "") + '">' + esc(T("wa.level." + it.level)) + "</span> " : "") + esc(msg ? it.text : it.intro) + "</span>" + icon("chevronRight", 16) + "</button>";
+}
+function paNoteHtml(it) {
+  var ask = it.group === "ask", defer = it.kind === "top" || (ask && it.kind === "plain");
+  return '<section class="pa-note" aria-label="' + esc(T("pa.name")) + '"><div class="pa-head">' + faceHtml() + '<div class="pa-text">' + paWords(it) + "</div></div>" + paTopHtml(it) + '<div class="pa-foot">' +
+    (defer ? '<button type="button" class="pa-btn" data-act="pa-later" data-id="' + it.key + '">' + esc(T("pa.later")) + "</button>" : "") +
+    '<button type="button" class="pa-btn" data-act="pa-ok" data-id="' + it.key + '">' + esc(T("wa.gotIt")) + "</button>" + (ask ? paLink(it, true) : "") + "</div></section>";
+}
+function paWinHtml() {
+  var p = paStore(), items = paList();
+  function item(it) {
+    return '<li class="pa-item">' + paWords(it, true) + (it.top ? paTopHtml(it) + (it.link ? '<p class="pa-links">' + paLink(it, false) + "</p>" : "") : "") + (p.later[it.key] ? '<p class="pa-more">' + esc(T("pa.laterSet")) + "</p>" : "") + "</li>";
+  }
+  function group(kind, key) {
+    var part = items.filter(function (it) { return it.group === kind; });
+    return part.length ? '<div class="pa-group"><p class="pa-eyebrow">' + esc(T(key)) + "</p><ul>" + part.map(item).join("") + "</ul></div>" : "";
+  }
+  var body = items.length ? group("ask", "pa.group.ask") + group("news", "pa.group.news") : '<div class="pa-text"><p class="pa-sentence">' + esc(T("pa.quiet")) + '</p><p class="pa-more">' + esc(T("pa.quietMore")) + "</p></div>";
+  return '<section class="pa-win" id="pa-win" role="dialog" aria-labelledby="pa-title" tabindex="-1"><div class="pa-win-head">' + faceHtml() + '<h2 id="pa-title">' + esc(T("pa.name")) + '</h2><button type="button" class="icon-btn" data-act="pa-close" aria-label="' + esc(T("m.close")) + '">' + icon("close", 16) + "</button></div>" +
+    '<div class="pa-win-scroll"><div class="pa-win-body">' + body + "</div></div>" + '<div class="pa-win-foot"><button type="button" class="btn-word is-muted" data-act="out" data-name="pa.talk">' + esc(T("pa.talk")) + icon("chevronRight", 14) + "</button></div></section>";
+}
+/* The launcher stands down while a window, a dialog or the navigation sheet owns the screen. */
+function paHtml() {
+  var p = paStore(), item = paNoteItem(), n = paUnseen().length, line = item && paNarrow() && !p.expanded ? paHintHtml(item) : "", launch;
+  if (state.win !== null || state.mwin || state.sheet) return "";
+  /* On a phone the line sits on the launcher's own row, so the assistant's first step takes no extra height. */
+  launch = '<button type="button" class="pa-launch" data-act="pa-open" aria-label="' + esc(n && !p.open ? T(n === 1 ? "pa.launchOne" : "pa.launchWith", { n: n }) : T("pa.launch")) + '" aria-expanded="' + String(p.open) + '"' + (p.open ? ' aria-controls="pa-win"' : "") + '><span class="bubble">' + icon("chat", 20) + "</span>" + (n && !p.open ? '<span class="dot" aria-hidden="true"></span>' : "") + "</button>";
+  return '<div class="pa" id="pa">' + (p.open ? paWinHtml() : item && !line ? paNoteHtml(item) : "") + (line ? '<div class="pa-row">' + line : "") + launch + (line ? "</div>" : "") + "</div>"
+}
+function paSig() {
+  var p = state.pa;
+  if (!p) return "none|" + state.locale;
+  return [state.locale, p.open, state.win !== null || Boolean(state.mwin) || state.sheet, p.note || "", p.expanded, paNarrow(), paUnseen().map(function (it) { return it.key; }).join(","), paList().map(function (it) { return it.key + (p.later[it.key] ? "~" : ""); }).join(",")].join("|");
+}
+/* Drawn again only when what it says changes, so the note does not replay its entrance on every click in the page. */
+function mountPa() {
+  var old = document.getElementById("pa"), sig, html, el;
+  paSync();
+  sig = paSig();
+  if (old && old.getAttribute("data-sig") === sig) return;
+  html = state.pa ? paHtml() : "";
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  if (html) document.querySelector(".proto-layout").insertAdjacentHTML("afterend", html);
+  el = document.getElementById("pa");
+  if (el) { el.setAttribute("data-sig", sig); placePa(); }
+  paAnnounce(paNoteItem());
+  paMoreBelow();
+}
+/* The window's list says so while something in it is still below the fold. */
+function paMoreBelow() {
+  var wrap = document.querySelector(".pa-win-scroll"), list = wrap && wrap.querySelector(".pa-win-body"), more;
+  if (!wrap) return;
+  more = function () { wrap.classList.toggle("has-more", list.scrollTop + list.clientHeight < list.scrollHeight - 1); };
+  list.addEventListener("scroll", more, { passive: true });
+  more();
+}
+/* The corner of the stage, 24 px in from its right edge and from the bottom of the screen; above the save bar while there is one. */
+function paLift() { return 24 + 44 + paBarLift(); }
+/* The launcher rises above the save bar only where the bar reaches its corner, as on a phone; on a wide page the bar
+   stays at the left and the launcher keeps its place. */
+function paBarLift() {
+  var bar = document.getElementById("savebar");
+  return bar && bar.getBoundingClientRect().right > document.getElementById("stage").getBoundingClientRect().right - 84 ? bar.offsetHeight + 16 : 0;
+}
+function placePa() {
+  var pa = document.getElementById("pa");
+  if (!pa) return;
+  var st = document.getElementById("stage").getBoundingClientRect(), lift = paBarLift();
+  pa.style.right = Math.max(8, window.innerWidth - st.right + 24) + "px";
+  pa.style.bottom = 24 + lift + "px";
+  /* What it may cover: the stage's width less its margins, and the height left under the bar at the top. */
+  pa.style.setProperty("--pa-max", Math.max(200, Math.round(st.width) - 48) + "px");
+  pa.style.setProperty("--pa-lift", lift + "px");
+}
+/* Settles an item; a message is then read for its sender too. */
+function paTold(key) {
+  var p = paStore(), b = key.indexOf("msg|") === 0 ? castById(key.slice(4)) : null;
+  p.told[key] = true;
+  p.seen[key] = true;
+  if (b) b.unread = b.unread.filter(function (u) { return u !== me().id; });
+}
+/* Everything listed has been shown once the window is open: nothing keeps the dot, save a message still unread. */
+function paShowAll() { var p = paStore(); paList().forEach(function (it) { p.seen[it.key] = true; }); }
+/* Messages shown in the window count as read once it closes. */
+function paClose() { var p = paStore(); p.open = false; paList().forEach(function (it) { if (it.kind === "msg") paTold(it.key); }); }
+/* The note steps aside when the user does anything else; the window closes on a click outside it. */
+function paStepAside(byScroll) {
+  var p = state.pa;
+  if (!p) return false;
+  if (p.open) { if (byScroll) return false; paClose(); return true; }
+  if (!p.note || (byScroll && window.scrollY < 40)) return false;
+  p.note = null;
+  return true;
+}
+/* Screen readers hear the note once, politely; the focus stays where the user put it. */
+var paSaid = null;
+function paAnnounce(it) {
+  var live = document.getElementById("pa-live"), say;
+  if (!live) return;
+  say = it ? T("pa.name") + (state.locale === "zh" ? "：" : ": ") + (it.kind === "msg" ? it.label + " " + it.text : it.intro) : "";
+  if (say === paSaid) return;
+  paSaid = say;
+  live.textContent = "";
+  if (say) window.setTimeout(function () { live.textContent = say; }, 80);
+}
+/* Sample moves for the assistant's scenes: a message read, the arrival on Home already made, a seller past this
+   month's target, the launcher opened. */
+function paRead(id) { paStore().told["msg|" + id] = true; }
+function paArrived() { var p = paStore(); p.arrived = true; paList().forEach(function (it) { p.seen[it.key] = true; p.heard[it.key] = true; }); }
+function passMonth(id, amount) { var s = sellerById(id); s.won[0] += amount; s.won[1] += amount; s.won[2] += amount; }
+function paOpenNow() { paStore().open = true; paShowAll(); }
 
 /* ── Reports ── */
 var WEEK_WORDS = [["11 月 16 – 22 日", "16–22 Nov"], ["11 月 9 – 15 日", "9–15 Nov"], ["11 月 2 – 8 日", "2–8 Nov"]];
@@ -2164,6 +2477,7 @@ function restore() {
   GOALS = [null, {}];
   state.comments = {};
   state.sent = null;
+  state.pa = null;
 }
 
 /* ── Scenes ── */
@@ -2209,7 +2523,13 @@ var SCENES = [
   { id: "mCast", group: "manage", key: "sc.mCast", note: "n.mCast", run: function () { base("owner"); openManage("warns"); state.wTab = "cast"; } },
   { id: "mReports", group: "manage", key: "sc.mReports", note: "n.mReports", run: function () { base("manager"); openManage("reports"); } },
   { id: "mReport", group: "manage", key: "sc.mReport", note: "n.mReport", run: function () { base("manager"); openManage("reports"); state.mwin = { kind: "report", id: "chen" }; state.focusSel = "#win"; } },
-  { id: "repCast", group: "manage", key: "sc.repCast", note: "n.repCast", run: function () { base("rep"); } }
+  { id: "paMsg", group: "pa", key: "sc.paMsg", note: "n.paMsg", run: function () { base("rep"); } },
+  { id: "paPile", group: "pa", key: "sc.paPile", note: "n.paPile", run: function () { base("rep"); paRead("b1"); } },
+  { id: "paCheer", group: "pa", key: "sc.paCheer", note: "n.paCheer", run: function () { base("rep"); paRead("b1"); paArrived(); passMonth("lin", 140000); } },
+  { id: "paOpen", group: "pa", key: "sc.paOpen", note: "n.paOpen", run: function () { base("rep"); passMonth("lin", 140000); paOpenNow(); } },
+  { id: "paMgr", group: "pa", key: "sc.paMgr", note: "n.paMgr", run: function () { base("manager"); passMonth("chen", 65800); paOpenNow(); } },
+  { id: "paOwner", group: "pa", key: "sc.paOwner", note: "n.paOwner", run: function () { base("owner"); } },
+  { id: "paQuiet", group: "pa", key: "sc.paQuiet", note: "n.paQuiet", run: function () { base("rep"); paRead("b1"); state.cleared = true; paOpenNow(); } }
 ];
 function sceneById(id) {
   for (var i = 0; i < SCENES.length; i += 1) if (SCENES[i].id === id) return SCENES[i];
@@ -2274,6 +2594,9 @@ function reset() {
   state.commentText = "";
   state.comments = state.comments || {};
   state.sent = state.sent || sampleCasts();
+  SELLERS.forEach(function (s, i) { s.won = WON0[i].slice(); });
+  /* Kept while the person moves between pages: what the assistant has said is not said again. A scene starts afresh. */
+  state.pa = state.pa || { told: {}, seen: {}, heard: {}, later: {}, open: false, note: null, arrived: false, expanded: false };
 }
 /* Reps see their own figures; a manager can switch; the owner has only the team's. */
 function effScope() { return state.role === "rep" ? "own" : (state.scope || "team"); }
@@ -2311,18 +2634,22 @@ function navList() {
   if (state.role !== "rep") h += '<p class="nav-label">' + esc(T("nv.manage")) + "</p>" + '<div class="nav-list">' + [["goals", "target"], ["rules", "listChecks"], ["warns", "bellRing"], ["reports", "fileText"]].map(function (it) { return row(it, "manage-open", it[0]); }).join("") + "</div>";
   return h;
 }
+/* The search, as one icon; its name and tooltip are the palette's own placeholder. */
+function searchHtml() {
+  return '<button type="button" class="icon-btn search-btn" data-act="out" data-name="p.cmdTitle" aria-label="' + esc(T("p.cmd")) + '" data-tip="' + esc(T("p.cmd")) + '">' + icon("search", 18) + "</button>";
+}
 function panelHtml() {
   return '<div class="panel-toggle-wrap"><button type="button" class="panel-toggle" data-act="panel-toggle" aria-label="' + esc(T(state.panel ? "p.hide" : "p.show")) + '" aria-expanded="' + String(state.panel) + '">' + icon(state.panel ? "panelClose" : "panelOpen", 16) + "</button></div>" +
-    '<div class="panel"><div class="panel-head"><span class="panel-title">CRM</span></div><nav class="panel-body" aria-label="CRM">' + navList() + "</nav></div>";
+    '<div class="panel"><div class="panel-head"><span class="panel-title">CRM</span>' + searchHtml() + '</div><nav class="panel-body" aria-label="CRM">' + navList() + "</nav></div>";
 }
 function app(inner) {
   var sheet = state.sheet;
   var h = '<div class="app">';
   h += '<div class="app-row"><aside class="nav' + (state.panel ? "" : " is-collapsed") + '" aria-label="' + esc(T("p.nav")) + '"><div class="rail">' + railHtml() + "</div>" + panelHtml() + "</aside>";
-  h += '<div class="stage-col"><header class="topbar"><button type="button" class="icon-btn" data-act="sheet-open" aria-label="' + esc(T("p.menu")) + '" aria-expanded="' + String(sheet) + '">' + icon("menu", 20) + '</button><button type="button" class="cmd" data-act="out" data-name="p.cmdTitle">' + icon("search", 16) + "<span>" + esc(T("p.cmd")) + "</span></button></header>";
+  h += '<div class="stage-col"><header class="topbar"><button type="button" class="icon-btn" data-act="sheet-open" aria-label="' + esc(T("p.menu")) + '" aria-expanded="' + String(sheet) + '">' + icon("menu", 20) + "</button></header>";
   h += '<main class="content" id="main">' + inner + "</main></div></div>";
   h += '<div class="sheet-scrim' + (sheet ? " is-open" : "") + '" data-act="sheet-close"' + (sheet ? "" : " hidden") + '></div>';
-  h += '<aside class="sheet' + (sheet ? " is-open" : "") + '"' + (sheet ? "" : " hidden") + ' aria-label="' + esc(T("p.nav")) + '"><div class="sheet-head"><span class="mark mark-primary" aria-hidden="true">' + esc(mark(state.locale === "zh" ? ORG.zh : ORG.en)) + '</span><strong>CRM</strong></div><div class="sheet-body">' + navList() + '</div><div class="sheet-foot"><span class="avatar" aria-hidden="true">' + esc(mark(me().name)) + "</span><span>" + esc(me().name) + "</span></div></aside>";
+  h += '<aside class="sheet' + (sheet ? " is-open" : "") + '"' + (sheet ? "" : " hidden") + ' aria-label="' + esc(T("p.nav")) + '"><div class="sheet-head"><span class="mark mark-primary" aria-hidden="true">' + esc(mark(state.locale === "zh" ? ORG.zh : ORG.en)) + '</span><strong>CRM</strong>' + searchHtml() + '</div><div class="sheet-body">' + navList() + '</div><div class="sheet-foot"><span class="avatar" aria-hidden="true">' + esc(mark(me().name)) + "</span><span>" + esc(me().name) + "</span></div></aside>";
   return h + "</div>";
 }
 function toastHtml() {
@@ -2352,8 +2679,6 @@ function toastMsg(msg) {
 function homePage() {
   var h = '<div class="page">';
   h += '<header class="page-head"><h1>' + esc(T("h.date")) + '</h1><p class="page-desc">' + esc(T("h.updated")) + "</p></header>";
-  /* The newest broadcast this seller has not seen, when there is one. */
-  h += bannerHtml();
   h += goalSection();
   if (state.role === "owner") h += teamSection();
   h += tasksSection();
@@ -2475,7 +2800,7 @@ function goalSection() {
   } else if (state.load.goal === "error") {
     h += '<div class="alert" role="alert"><p>' + esc(T("g.loadError")) + '</p><button type="button" class="btn btn-outline" data-act="retry" data-id="goal">' + esc(T("p.retry")) + "</button></div>";
   } else if (state.noTarget) {
-    h += '<div class="goal"><div class="empty" data-od-id="no-target"><p>' + esc(T("g.noTarget." + state.period)) + '</p><p class="sub">' + esc(T("g.noTargetBody")) + "</p>" +
+    h += '<div class="goal"><div class="empty" data-od-id="no-target"><p>' + esc(T("g.noTarget." + state.period)) + '</p><p class="sub">' + esc(T(state.role === "rep" ? "g.noTargetBody" : "g.noTargetOwn")) + "</p>" +
       (state.role === "rep" ? "" : '<button type="button" class="btn btn-primary" data-act="out" data-name="g.setTargets">' + esc(T("g.setTargets")) + "</button>") + "</div>" + rankHtml(goalFigures()) + "</div>";
   } else {
     var g = goalFigures();
@@ -2983,20 +3308,21 @@ function placeOverlays() {
     menu.style.left = Math.max(16, Math.min(tr.right - mr.width - ar.left, appEl.clientWidth - mr.width - 16)) + "px";
   }
   var bar = document.getElementById("savebar"), tst = document.querySelector(".toast");
-  if (tst) tst.style.bottom = bar ? bar.offsetHeight + 28 + "px" : "";
+  if (tst) tst.style.bottom = paLift() + 12 + "px";
   if (bar) {
     // Over the foot of the stage, as wide as the page inside it (the stage keeps 24 px).
     var br = appEl.getBoundingClientRect();
     bar.style.left = br.left + 24 + "px";
     bar.style.right = window.innerWidth - br.right + 24 + "px";
   }
+  placePa();
 }
 function applyFocus(stage) {
   if (state.focusSel) {
     var sels = (Array.isArray(state.focusSel) ? state.focusSel : [state.focusSel]).filter(Boolean);
     state.focusSel = null;
     for (var i = 0; i < sels.length; i += 1) {
-      var target = sels[i] === "#pop" ? document.getElementById("pop") : stage.querySelector(sels[i]);
+      var target = sels[i] === "#pop" ? document.getElementById("pop") : document.querySelector(sels[i]);
       if (target) { target.focus(); break; }
     }
   }
@@ -3016,14 +3342,18 @@ function render() {
   if (state.rankMenu && state.view === "home") extra = rankMenuHtml() + extra;
   appEl.insertAdjacentHTML("beforeend", extra);
   mountSavebar();
+  mountPa();
   renderRail();
   placeOverlays();
   applyFocus(stage);
   var toastEl = appEl.querySelector(".toast");
   if (toastEl) window.setTimeout(function () { if (toastEl.parentNode) toastEl.parentNode.removeChild(toastEl); }, 4000);
 }
-function go(sceneId) {
+/* A scene starts afresh, messages included; "view as" keeps the world and changes only who is looking. */
+function go(sceneId, sameWorld) {
   state.scene = sceneId;
+  if (!sameWorld) state.sent = null;
+  state.pa = null;
   sceneById(sceneId).run();
   state.note = null;
   window.scrollTo(0, 0);
@@ -3051,10 +3381,12 @@ document.addEventListener("click", function (e) {
   if (lang) { state.locale = lang.getAttribute("data-lang"); state.rankMenu = false; render(); return; }
   /* The role buttons double as the way into each role's Home scene. */
   var roleBtn = t.closest("[data-role]");
-  if (roleBtn) { go(roleBtn.getAttribute("data-role")); return; }
+  if (roleBtn) { go(roleBtn.getAttribute("data-role"), true); return; }
   var view = t.closest("[data-view]");
   if (view) { state.narrow = view.getAttribute("data-view") === "narrow"; renderChrome(); return; }
   if (t.closest('[data-proto="reset"]')) { restore(); go("rep"); return; }
+  /* The assistant's note steps aside as soon as the user does anything else; its window closes on a click outside it. */
+  if (!t.closest("#pa") && paStepAside()) mountPa();
   var sg = t.closest("[data-segc]");
   if (sg) {
     var nm = sg.getAttribute("data-segc"), val = sg.getAttribute("data-value");
@@ -3072,6 +3404,8 @@ document.addEventListener("click", function (e) {
   if (state.info && !(el && el.getAttribute("data-act") === "info")) { state.info = null; if (!el) { render(); return; } }
   if (!el) return;
   var act = el.getAttribute("data-act"), id = el.getAttribute("data-id"), i, rows, r;
+  /* The way into an item's record or list settles the item too. */
+  if (el.getAttribute("data-pa")) paTold(el.getAttribute("data-pa"));
   if (state.rankMenu && act !== "rank-menu" && act !== "rank-pick") state.rankMenu = false;
   if (act !== "sheet-open" && state.sheet) state.sheet = false;
   /* A management page opens from the navigation with whoever is signed in. */
@@ -3092,6 +3426,7 @@ document.addEventListener("click", function (e) {
   else if (act === "out") { state.note = T("p.outOfScope", { name: el.getAttribute("data-text") || T(el.getAttribute("data-name")) }); }
   else if (act === "open-queue") {
     openQueue(id);
+    if (el.getAttribute("data-tab")) state.tab = el.getAttribute("data-tab");
     state.scene = sceneById(id).id === id ? id : null;
     state.note = "n.list";
     state.focusSel = "#page-title";
@@ -3210,7 +3545,7 @@ document.addEventListener("click", function (e) {
   }
   else if (act === "m-urge") {
     var us = sellerById(id), uk = state.repTab, ui = state.repIdx;
-    state.sent.unshift({ id: "c" + (CAST_SEQ += 1), level: "notice", to: [id], text: T("rp.urgeText." + (ui === 0 ? "waiting" : "missing"), { name: sellerName(us), report: T("rp.reportName." + uk), due: reportDue(uk, ui) }), rel: uk, chan: { home: true, mail: false, wecom: false }, at: [0, "09:12"], unread: [id] });
+    state.sent.unshift({ id: "c" + (CAST_SEQ += 1), by: me().id, level: "notice", to: [id], text: T("rp.urgeText." + (ui === 0 ? "waiting" : "missing"), { name: sellerName(us), report: T("rp.reportName." + uk), due: reportDue(uk, ui) }), rel: uk, chan: { home: true, mail: false, wecom: false }, at: [0, "09:12"], unread: [id] });
     state.mwin = null;
     state.winLeaving = true;
     toastMsg(T("rp.urgedToast", { name: sellerName(us), report: T("rp.reportName." + uk) }));
@@ -3227,11 +3562,16 @@ document.addEventListener("click", function (e) {
   else if (act === "m-bc-to") { state.bc.to = id; state.bc.err = null; state.focusSel = '[data-act="m-bc-to"][data-id="' + id + '"]'; }
   else if (act === "m-bc-level") { state.bc.level = id; state.focusSel = '[data-act="m-bc-level"][data-id="' + id + '"]'; }
   else if (act === "m-bc-send") { if (!sendCast()) { render(); return; } }
-  else if (act === "bc-read") {
-    var rb = castById(id);
-    if (rb) rb.unread = rb.unread.filter(function (u) { return u !== me().id; });
-    state.focusSel = "#page-title";
+  else if (act === "pa-open") {
+    var po = paStore();
+    if (po.open) paClose(); else { po.open = true; paShowAll(); }
+    state.focusSel = po.open ? "#pa-win" : '[data-act="pa-open"]';
   }
+  else if (act === "pa-close") { paClose(); state.focusSel = '[data-act="pa-open"]'; }
+  else if (act === "pa-expand") { paStore().expanded = true; state.focusSel = '#pa [data-act="pa-ok"]'; }
+  else if (act === "pa-ok") { paTold(id); state.focusSel = '[data-act="pa-open"]'; }
+  else if (act === "pa-later") { paStore().later[id] = true; toastMsg(T("pa.laterToast")); state.focusSel = '[data-act="pa-open"]'; }
+  else if (act === "pa-rank") { var rk = document.querySelector(".rank"); paClose(); if (rk) rk.scrollIntoView({ block: "center" }); state.focusSel = "#rank-by"; }
   else if (act === "retry") { state.load[id] = "ready"; }
   else if (act === "rank-toggle") { state.rankAll = !state.rankAll; state.focusSel = '[data-act="rank-toggle"]'; }
   else if (act === "rank-menu") { state.rankMenu = !state.rankMenu; if (state.rankMenu) state.focusSel = '#rank-menu [aria-selected="true"]'; }
@@ -3293,6 +3633,8 @@ document.addEventListener("keydown", function (e) {
   if (e.key !== "Escape") return;
   if (state.win !== null) closeWindow();
   else if (state.mwin) closeMwin();
+  else if (state.pa && state.pa.open) { paClose(); state.focusSel = '[data-act="pa-open"]'; }
+  else if (paStepAside(false)) { state.focusSel = '[data-act="pa-open"]'; }
   else if (state.info) { var a = state.info.anchor; state.info = null; state.focusSel = a; }
   else if (state.rankMenu) { state.rankMenu = false; state.focusSel = "#rank-by"; }
   else if (state.sheet) { state.sheet = false; state.focusSel = ".topbar [data-act=\"sheet-open\"]"; }
@@ -3345,7 +3687,9 @@ document.addEventListener("mouseover", function (e) {
 document.addEventListener("focusin", function (e) { var el = e.target.closest("[data-tip]"); if (el) showTip(el); else tip.style.display = "none"; });
 document.addEventListener("focusout", function () { tip.style.display = "none"; });
 document.addEventListener("scroll", function () { tip.style.display = "none"; }, true);
-window.addEventListener("resize", placeOverlays);
+/* Scrolling into the page sets the note aside. */
+document.addEventListener("scroll", function () { if (paStepAside(true)) mountPa(); }, { passive: true });
+window.addEventListener("resize", function () { placeOverlays(); mountPa(); });
 
 state.scene = "rep";
 reset();
